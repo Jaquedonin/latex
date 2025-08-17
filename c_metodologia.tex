@@ -1,0 +1,148 @@
+%% ------------------------------------------------------------------------- %%
+\chapter{Metodologia}
+\label{chp:metodologia}
+
+Nesta capítulo são abordados os dados, técnicas e ferramentas utilizados para o desenvolvimento do modelo da arquitetura para o processamento de imagem em baixa latência. A organização é feita da seguinte forma, primeiramente, na Seção \ref{sec:base_dados} são apresentados os dados utilizados para a formalização dos testes da arquitetura. Em seguida, na Seção \ref{sec: ferramentas} é apresentada a lista de ferramentas utilizados na construção da arquitetura. Por fim, na Seção \ref{sec: cenarios_teste} são apresentados os cenários de testes desenvolvidos para avaliar o desempenho de processamento das imagens pelo YOLOv8, em diferentes contextos de infraestrutura. 
+
+\section{Bases de Dados}
+\label{sec:base_dados}
+
+Este estudo modelou um sistema de filas com base nas características do sistema da Secretaria da Fazenda da Paraíba (SEFAZ-PB), que processa eventos de monitoramento de rodovias estaduais e federais captados por câmeras, utilizando o Apache Kafka como gerenciador de dados, configurado para suportar até 1500 eventos por minuto. A taxa de chegada ($\lambda$) foi estimada a partir de amostras de eventos diários, permitindo a análise de atrasos no processamento. As imagens de tráfego, obtidas de um conjunto de dados rodoviários de Bangladesh disponível no Kaggle\footnote{https://www.kaggle.com/datasets/ashfakyeafi/road-vehicle-images-dataset/data}, com resolução padronizada de 640x359 pixels, foram classificadas pelo YOLOv8, abrangendo elementos como carros, motos e pedestres em diferentes horários. A pesquisa configurou cenários de teste para simulações, aplicando a teoria de filas para avaliar o desempenho e otimizar o processamento de eventos em tempo real. Apesar do conjunto possuir imagens de diferentes dimensões, nesta pesquisa, todas as imagens utilizadas possuem tamanho padronizado com as seguintes dimensões: largura de 640 pixels e altura de 359 pixels. A Figura \ref{fig:img_base_dados} traz uma amostra desse conjunto.
+
+\begin{figure}[h]
+\centering
+\includegraphics[scale=0.7]{fig/img195.jpg}
+\caption{Imagem retirada da base de dados de monitoramento de rodovias. Fonte: Kaggle.}
+\label{fig:img_base_dados}
+\end{figure}
+
+% Com o intuito de analisar o tempo que a camada de processamento leva para analisar as imagens, e assim, calcular a média desse valor para ser empregada na teoria de filas.
+
+
+
+
+% O intuito do emprego das imagens foi calcular, a partir da teoria de filas, a taxa de utilização do sistema e, assim, identificar propostas para otimizar a latência na camada de processamento. O tempo de processamento foi obtido a partir da instalação do YoloV8 em máquinas virtuais e sua utilização para detecção de objetos nas imagens da base de dados. 
+
+A seção a seguir descreve as ferramentas utilizadas para a criação do ambiente de execução do YOLOv8 e, consequente, obtenção do tempo de processamento.
+
+
+\section{Ferramentas}
+\label{sec: ferramentas}
+As seguintes ferramentas foram utilizadas para a criação do ambiente necessário para a utilização do YOLOv8, de maneira a validar a proposta de arquitetura de processamento de imagem em baixa latência:
+
+\begin{itemize}
+    \item Virtual Box versão 6.1 \footnote{https://www.virtualbox.org/}; %para criação das máquinas virtuais dos testes;
+    \item Arquitetura YOLO versão 8.0 \footnote{https://github.com/ultralytics/ultralytics}; %foi empregada para fazer a detecção de objetos na camada de processamento.
+    \item Pip versão 22.0 \footnote{https://pip.pypa.io/en/stable/}; %para instalação do YOLO;
+    \item Python versão 3.10 \footnote{https://www.python.org/downloads/release/python-3100/}; %para instalação e implementação do YOLO;
+    \item Ubuntu 22.04 LTS versão \textit{server}\footnote{https://releases.ubuntu.com/jammy/};%, utilizada como sistema operacional para criação dos cenários de teste;
+    \item Github \footnote{https://github.com/}; %, para versionamento de código e armazenamento dos resultados dos testes;
+    \item Pacotes numpy\footnote{https://pypi.org/project/numpy/}, torch\footnote{https://pypi.org/project/torch/}, opencv\footnote{https://pypi.org/project/opencv-python/} e ultralytics\footnote{https://pypi.org/project/ultralytics/};% necessários para utilizar o YOLOv8;       
+\end{itemize}
+
+O Virtual Box é uma ferramenta para criação de máquina virtual, disponível gratuitamente, e de código aberto, para uso doméstico e empresarial. Neste trabalho, sua versão utilizada foi a 6.1, empregada na criação do ambiente de teste, juntamente com o sistema operacional Linux, mais especificamente, a distribuição Ubuntu 22.04 LTS \textit{server}, ou minimizada. A escolha da versão minimizada do Ubuntu se deu pela necessidade de reduzir a utilização de recursos, como memória e armazenamento interno, por parte de outras ferramentas, que não fazem parte do conjunto de teste, como é o caso da interface gráfica, presente na versão \textit{desktop} do Ubuntu.
+
+
+A partir da criação da máquina virtual com o sistema Ubuntu, foi necessário instalar as dependências para utilização do YOLOv8. A primeira dependência instalada foi a versão 3.10 do Python3, que também foi utilizado como linguagem de programação para a criação do código fonte de detecção de objetos. Posterior ao Python, os seguintes pacotes também foram instalados, Pip, numpy, torch, opencv e ultralytics, sendo este último o responsável por permitir a utilização do YOLOv8.
+
+O código fonte desenvolvido para a detecção dos objetos foi implementado e disponibilizado na plataforma Github\footnote{https://github.com/Jaquedonin/Yolo\_git}, que permite o versionamento de código e armazenamento dos resultados dos testes. A seção a seguir descreve como os cenários de teste foram configurados, em termos de núcleos de processamento e memória de acesso randômico-RAM, de maneira a permitir a avaliação do tempo de processamento das imagens.
+
+
+\section{Cenários de Teste CPU}
+\label{sec: cenarios_teste}
+
+O propósito dos cenários é fornecer contextos de execução para o YOLOv8, em termos de \textit{hardware}. O propósito geral é identificar a menor latência que pode ser obtida, de acordo com a configuração do ambiente de processamento. Além disso, pretende-se ainda avaliar como o YOLOv8 se comporta no contexto de recursos limitados. O ambiente consiste na máquina virtual, ou  MV, criada no Virtual Box e configurada com as dependências necessárias, enquanto o cenário configura os recursos computacionais onde o ambiente deve atuar, ou seja, número de processadores e quantidade de memória RAM disponíveis. Além disso, cada MV utilizou 300 imagens da base de dados para execução dos testes. As seguintes configurações foram definidas para cada cenário:
+
+\begin{itemize}
+    \item Cenário 1: 1 núcleo Intel, 1GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 2: 1 núcleo Intel, 2GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 3: 2 núcleos Intel, 2GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 4: 3 núcleos Intel, 2GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 5: 4 núcleos Intel, 2GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 6: 4 núcleos Intel, 4GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+    \item Cenário 7: 4 núcleos Intel, 6GB de memória RAM e 109,58GB de armazenamento em disco rígido.
+\end{itemize}
+
+\section{Cenário de Teste GPU}
+
+O cenário de teste em GPU foi construído utilizando o Docker para criação do ambiente de processamento, configurado com as dependências necessárias. A imagem utilizada foi obtida do site Docker Hub\footnote{https://hub.docker.com/search?q=GPU}.. As seguintes dependências foram utilizadas para a execução dos testes:
+
+\begin{itemize}
+    \item  Ubuntu 22.04 \footnote{https://ubuntu.com/desktop/wsl}
+    \item Docker  \footnote{https://www.docker.com/}
+    \item  Python versão 3.10 ou superior \footnote{https://www.python.org/downloads/release/python-3120/}
+    \item Imagem docker de inferência  \footnote{https://hub.docker.com/r/pedromalheiros/yolo-inference-image-processing-architecture}
+    \item Imagem docker da API que recebe as imagens  \footnote{https://hub.docker.com/r/pedromalheiros/yolo-api-image-processing-architecture}
+\end{itemize}
+
+A máquina utilizada para execução dos testes foi um notebook com processador Ryzen 5600x,  GPU RTX 4060 8GB e memória RAM de 32GB. As dependências utilizadas para a execução dos testes encontram-se na nota de rodapé. 
+Para as simulações, tanto CPU quanto GPU, foi utilizada uma taxa de chegada randômica a fim de simular a distribuição de Poisson. A Figura \ref{fig:img_01_gpu} abaixo mostra essa distribuição ao longo do tempo.
+
+\begin{figure}[h]
+\centering
+\includegraphics[scale=0.7]{fig/GPU.png}
+\caption{Gráfico de tempo entre as chegadas.}
+\label{fig:img_01_gpu}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[scale=0.7]{fig/GPU_1.png}
+\caption{Gráfico de tempo de serviço em GPU.}
+\label{fig:img_01_gpu}
+\end{figure}
+
+\section{Simulações Teoria de Fila}
+
+Para analisar as métricas de desempenho de um sistema de filas, foi desenvolvido um modelo de simulação utilizando a linguagem Python\footnote{https://github.com/Jaquedonin/TeoriaDeFilas.git}, essa escolha se deve a variedade de bibliotecas robustas para computação numérica, análise de dados e visualização que a linguagem possui. O objetivo da simulação foi modelar um sistema de filas com um ou múltiplos servidores, calcular indicadores-chave de desempenho e visualizar a distribuição de probabilidade de clientes no sistema. As seguir são descritas as etapas e estrutura do código desenvolvido, organizado e testado utilizando o Jupyter Notebook\footnote{https://jupyter.org/}.
+
+
+De maneira geral o código simula um sistema de filas para avaliar métricas como o número esperado de clientes no sistema ($L_s$), o número esperado de clientes na fila ($L_q$), a utilização do sistema e os tempos de espera. A abordagem utilizada é a simulação de eventos discretos, que modela a chegada de clientes, os tempos de serviço e os estados do sistema. A simulação baseia-se no modelo de filas M/M/c, no qual as chegadas seguem um processo de Poisson com taxa $\lambda$, e os tempos de serviço são distribuídos exponencialmente com taxa $\mu$. O código também inclui visualizações da probabilidade dos estados do sistema e da utilização, fornecendo \textit{insights} sobre o comportamento do sistema sob parâmetros especificados.
+
+A construção inicial da simulação foi feita a partir da declaração e importação das bibliotecas essenciais do Python:
+
+\begin{itemize}
+    \item Pandas (pandas as pd): Utilizada para manipulação e armazenamento de dados da simulação.
+    \item Seaborn (seaborn as sns) e Matplotlib (matplotlib.pyplot as plt): Empregadas para gerar visualizações, como gráficos de barras, que representam a distribuição de probabilidade de clientes e a utilização do sistema.
+    \item NumPy (numpy as np): Usada para operações numéricas, incluindo geração de números aleatórios e cálculos estatísticos.
+    \item Warnings (warnings): Configurada para suprimir avisos não críticos, garantindo uma saída limpa.    
+\end{itemize}
+
+
+Valores aleatórios são definidos através de: (np.random.seed(0)), para garantir a reprodutibilidade dos resultados da simulação, essencial para validação e comparação de resultados em múltiplas execuções.
+
+Para gerar as saídas são utilizados os valores gerados a partir da execução do yolo com as imagens de rodovia, desta forma, a simulação lê os tempos de serviço de um arquivo externo (Teste\_1.txt) por meio da função personalizada . Essa função processa o arquivo linha por linha, separa os números (considerando espaços ou vírgulas) e os converte em uma lista de valores de ponto flutuante. O tempo médio de serviço é calculado como a média desses valores, e a taxa de serviço ($\mu$) é obtida como o inverso do tempo médio de serviço, escalado por 60.000 para converter de milissegundos para minutos:
+$$\mu = \frac{1}{\text{tempo médio de serviço}} \times 60.000$$
+A saída dessa seção inclui a taxa de serviço calculada ($\mu = 110,19328654049285$) e o tempo médio de serviço ($0,544497780978261$ minutos), que são parâmetros fundamentais para o modelo de filas.
+
+O sistema de filas é configurado com os seguintes parâmetros:
+\begin{itemize}
+ \item Taxa de chegada ($\lambda$): Definida como 1.000 clientes por minuto, representando a média de chegadas.
+ \item Número de clientes ($n_{\text{cust}}$): Fixado em 1.000, simulando um número finito de interações de clientes.
+ \item Número de servidores ($c$): Inicialmente definido como 1, representando um sistema de fila com um único servidor (modelo M/M/1), embora o código suporte configurações com múltiplos servidores.
+ \item Dicionário de utilização: Um dicionário vazio (utilization) é inicializado para armazenar métricas de utilização para diferentes configurações de servidores, permitindo extensões futuras para cenários com múltiplos servidores.
+\end{itemize}
+
+Esses parâmetros definem as características operacionais do sistema de filas e são usados para calcular métricas de desempenho.
+
+
+Os resultados da simulação são armazenados em um DataFrame do Pandas (data), que  contém colunas para tempos entre chegadas, tempos de serviço, tempos de espera e tempos totais no sistema. A variável Pn representa a distribuição de probabilidade do número de clientes no sistema, calculada empiricamente a partir dos dados da simulação.
+
+As visualizações plotadas fornecem uma representação intuitiva do comportamento do sistema em estado estacionário e da utilização de recursos, facilitando a interpretação dos resultados da simulação.
+
+Os resultados da simulação são apresentados em um formato estruturado, resumindo as seguintes métricas para um sistema com um único servidor ($c = 1$):
+\begin{itemize}
+ \item Número de Servidores: 1
+ \item Tempo Entre Chegadas: $0,001003540208760709$ minutos (tempo médio entre chegadas, correspondente a $\lambda = 1000$).
+ \item Tempo de Serviço: $0,009674373651894639$ minutos (tempo médio de serviço, correspondente a $\mu \approx 110,193$).
+ \item Utilização: $0,9999172425211214$, indicando uma utilização quase total do servidor.
+ \item Tempo Esperado na Fila ($W_q$): $4,4102734$ minutos.
+ \item Tempo Esperado no Sistema ($W_s$): $4,4199488$ minutos.
+ \item Número Esperado de Clientes na Fila ($L_q$): $456,22856581288573$.
+ \item Número Esperado de Clientes no Sistema ($L_s$): $457,22848305540685$.
+ \item Número Esperado de Servidores Ocupados: $0,9999172425211214$.
+\end{itemize}
+
+% De acordo com o exemplo utilizado os resultados sugerem um sistema altamente carregado, com atrasos significativos na fila, uma vez que a alta utilização ($\rho \approx 1$) indica que o servidor está quase sempre ocupado, resultando em filas longas. O código foi projetado para ser modular e extensível, permitindo ajustes em parâmetros como o número de servidores ($c$) ou a taxa de chegada ($\lambda$), de maneira que possa ser utilizado em diferentes contextos e gerar diferentes saídas de acordo com os cenários de teste  propostos e elaborados neste trabalho.
+
+No próximo capítulo são apresentados os resultados da criação e execução dos cenários de teste, além da análise comparativa do desempenho do YOLOv8 nos diferentes contextos.

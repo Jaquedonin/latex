@@ -1,0 +1,521 @@
+%----------------------------------------------------------------------
+\chapter{Referencial Teórico}
+\label{chp:referencial}
+
+Este capítulo é dedicado a estabelecer as bases conceituais que sustentam a proposta de utilização da teoria de filas para a criação de uma infraestrutura escalável, eficiente e de baixa latência no processamento de imagens de câmeras de monitoramento de rodovias. Cada subseção aborda aspectos específicos que contribuem para a compreensão abrangente do contexto tecnológico e teórico subjacente. 
+
+A estrutura do texto está organizada da seguinte forma: iniciamos com a Seção \ref{kafka}, que aborda a relevância do Apache Kafka para a ingestão eficiente de dados, enfatizando como essa plataforma pode ser crucial na gestão de fluxo de informações de monitoramento em tempo real. Em seguida, temos a Seção \ref{tf}, que aborda os princípios que definem a teoria de filas, como chegada, serviço, atendimento, capacidade de espera e notação. Além disso, são descritas aplicações desta teoria e como ela pode aprimorar a eficiência de um sistema através da otimização de recursos.
+
+A Seção \ref{infra} explora o conceito de infraestrutura para o processamento paralelo de imagens, destacando a importância de estratégias para lidar com grande volume de dados. A seguir, na Seção \ref{yolo}, é introduzido o conceito de aprendizado profundo e a ferramenta YOLO, exemplificando seus papeis para o processamento de imagem em tempo real.
+
+A Seção \ref{integracao} descreve como as tecnologias descritas anteriormente se integram para a formação de uma arquitetura de processamento de imagem, além disso, são apresentadas considerações de custos e escalabilidade, que tem por objetivo destacar a importância de considerar aspectos financeiros e a capacidade de expansão do sistema.
+
+Por fim, na Seção \ref{relacionados} é apresentada uma análise crítica dos trabalhos relacionados, contextualizando a proposta em relação aos trabalhos anteriores. Essa abordagem estruturada visa proporcionar uma compreensão abrangente e aprofundada do embasamento teórico, que fundamenta a implementação da teoria de filas na criação de uma infraestrutura para o processamento paralelo em baixa latência de imagens provenientes de câmeras de monitoramento.
+
+\section{Apache Kafka para Ingestão de Dados Eficiente}
+\label{kafka}
+O Apache Kafka é um sistema de mensageria distribuído e de código aberto, utilizado para o processamento de grandes volumes de dados em tempo real. Ele permite que produtores enviem mensagens para tópicos, que são categorias organizadas de dados, enquanto consumidores se inscrevem nesses tópicos para processar as mensagens. O Kafka é altamente escalável, tolerante a falhas e suporta baixa latência, armazenando mensagens em logs particionados e replicados em um cluster de servidores (brokers) \citep{artigo2_kafka}. Isso garante durabilidade e ordenação das mensagens, sendo ideal para pipelines de dados em tempo real, integração de sistemas, análise de eventos e arquiteturas orientadas a eventos\citep{largescale}.
+
+Ele é capaz de coletar e armazenar vários tipos de dados em tempo real em diferentes tópicos, para isso ele utiliza uma fila que armazena temporariamente essas mensagens e permite que as demais partes da arquitetura que precisam acessem e as processem \citep{largescale}. 
+
+No contexto do processamento de grande volume de dados em tempo real, o Kafka pode ajudar a lidar com problemas como a perda de dados durante o processamento e a sobrecarga de comunicação entre tarefas divididas \citep{artigo2_kafka}. Ele permite que as mensagens sejam armazenadas no sistema de arquivos, garantindo a durabilidade dos dados, sem a necessidade de configurações especiais. Além disso, o Kafka pode ser usado para acumular dados para processamento em lote periódico, bem como para processamento em tempo real, permitindo que muitas mensagens sejam empilhadas \citep{largescale}.
+
+Além disso, o Kafka também é capaz de auxiliar de maneira eficiente a ingestão de dados devido a sua flexibilidade e confiabilidade em demandas crescentes \citep{artigo_kafka}. Isto se deve principalmente as seguintes características:
+
+\begin{itemize}
+    \item Escalabilidade: O Kafka é altamente escalável, permitindo que grandes volumes de dados sejam processados e armazenados de forma eficiente. Isso é essencialmente importante para sistemas que lidam com crescentes demandas de dados \citep{artigo3_kafka}.
+    \item Tolerância a falhas: O Kafka é projetado para ser resiliente a falhas, garantindo que os dados não sejam perdidos, mesmo em caso de falhas de \textit{hardware} ou \textit{software}. Isso é crucial para a integridade dos dados em sistemas críticos, ou seja, sistemas onde falhas podem levar a perdas e prejuízos significativos \citep{artigo4_kafka}.
+    \item Processamento em tempo real: O Kafka suporta o processamento de fluxo de eventos em tempo real, permitindo que os dados sejam processados e analisados à medida que são recebidos. Isso é fundamental para sistemas que emitem respostas em tempo real a usuários ou outros sistemas \citep{artigo_kafka}.
+    \item Comunicação assíncrona: O Kafka utiliza o modelo de mensagens de publicação/assinatura, permitindo a comunicação assíncrona entre os diferentes componentes do sistema. Isso facilita a ingestão eficiente de dados, pois os produtores podem enviar dados para os tópicos do Kafka sem esperar por uma confirmação de leitura imediata \citep{artigo2_kafka}.
+\end{itemize}
+
+Diante disso, é válido ressaltar que o Apache Kafka oferece uma plataforma robusta e eficiente para a ingestão de dados em sistemas que lidam com dados em tempo real, além de prover comunicação assíncrona entre os componentes do sistema \citep{artigo2_GPU}. 
+
+Na próxima seção é abordada a teoria de filas, um teorema utilizado neste trabalho com o objetivo de modelar e melhorar a eficiência de um sistema de processamento de imagens. Esse teorema juntamente ao Kafka contribuem significativamente para sistemas que trabalham com grande volume de eventos, enquanto o Kafka permite o processamento escalável e em tempo real de grandes volumes de dados. A teoria de filas oferece um arcabouço conceitual para entender a dinâmica por trás da eficiência e do desempenho do sistema que realiza o processamento dos dados.
+
+\section{Teoria de Filas }
+\label{tf}
+
+A teoria de filas é frequentemente utilizada em ambientes onde é necessário otimizar a eficiência operacional e melhorar a satisfação do usuário. Ela é aplicada em situações em que há espera, como em sistemas de atendimento ao cliente, linhas de produção, redes de computadores, entre outros \citep{analysis}. 
+
+A partir da compreensão dos princípios da teoria de filas, é possível realizar uma modelagem precisa dos processos, além da identificação de gargalos e ajustes estratégicos de recursos para minimizar tempo de espera e maximizar a utilização dos recursos. Dessa forma, a teoria de filas contribui para uma gestão eficaz, através da economia de recursos, redução de custos e aprimoramento global da eficiência operacional. Ela pode ser aplicada em diversos contextos, desde sistemas de transporte, redes de comunicação, ambientes de produção e prestação de serviços \citep{broadcasting}. A seguir são descritos alguns exemplos desses contextos de aplicação da teoria de filas no processo de otimização: 
+\begin{itemize}
+    \item Análise de desempenho: A teoria das filas permite a análise e modelagem do desempenho de sistemas, que possibilita uma ampla compreensão sobre alguns comportamentos do sistema, como tempo de espera, utilização de recursos e eficiência operacional \citep{tccteoriadefilas}.
+    \item Otimização de agendamento: Ao aplicar os princípios da teoria das filas, é possível otimizar o agendamento de tarefas e o uso de recursos, garantindo que os recursos em uso tenham aplicação eficiente e as tarefas sejam processadas de maneira oportuna \citep{tccteoriadefilas}.
+    \item Redução de atrasos: Através da modelagem e análise de filas, é possível identificar gargalos e ineficiências no sistema, permitindo a implementação de estratégias para reduzir atrasos e melhorar o tempo de resposta \citep{teoriarevisao}.
+    \item Dimensionamento de recursos: A teoria das filas pode ser usada para dimensionar adequadamente os recursos do sistema, como servidores, canais de transmissão e capacidade de processamento, garantindo que o sistema seja capaz de lidar com demandas de forma eficiente \citep{teoriarevisao}.
+    
+\end{itemize}
+
+No entanto, para compreender adequadamente a teoria de filas é necessário, primeiramente, definir as características de uma fila, como chegada, serviço, atendimento, capacidade de espera e notação. Essas características formam a base de compreensão da modelagem e aplicação da teoria de filas e são explicadas nas próximas subseções.
+
+\subsection{Chegada}
+A chegada é definida como o processo de procura do serviço pelos usuários, que pode ser a intervalos fixos de tempo (determinístico), ou aleatórios no tempo (estocástico) \citep{livro4}. Neste último, é necessária a descrição de suas propriedades probabilísticas.
+
+Usualmente, a notação utilizada para representar a taxa de chegada é $\lambda$, e essa chegada possui duas características a serem analisadas, a primeira é o número de clientes que chegam em um determinado intervalo de tempo, e a segunda é o tempo decorrido entre duas chegadas consecutivas \citep{livro1}. A forma mais comum de se representar esses clientes que chegam em um determinado intervalo é através do modelo de distribuição de Poisson \citep{livro3}.
+
+A distribuição de Poisson é um modelo que expressa a probabilidade de um determinado número de eventos ocorrerem em um intervalo fixo de tempo \citep{livro3}. Comumente utilizado na teoria de filas, essa distribuição descreve de maneira satisfatória uma renovação exponencial para chegadas em uma fila. Esta distribuição consegue modelar, com boa aproximação, diversas situações práticas, além de possuir a característica de falta de memória, que facilita o tratamento matemático do problema. Além do Poisson, outras distribuições comumente utilizadas são a distribuição de probabilidade contínua de Erlang e distribuição hiperexponecial \citep{livro3}.
+
+\subsection{Serviço}
+
+O serviço, assim como a chegada, pode ser definido como um processo determinístico ou aleatório \citep{livro4}. A duração do tempo de serviço pode variar de acordo com aspectos como capacidade do sistema, tipo de usuário e disponibilidade do serviço. Além disso, a duração do tempo de cada usuário pode variar, podendo ser constante ou aleatória \citep{livro3}. No entanto, é importante realizar uma amostragem do tempo de serviço por usuário, a fim de determinar a média do tempo de atendimento, assim como a distribuição de probabilidade da duração de cada atendimento. A notação utilizada para representar o número de atendimentos em um determinado tempo é o $\mu $ \citep{livro1}.
+
+A configuração de atendimento também é um importante aspecto em relação ao serviço, pois ela define como será definida a disposição dos postos de atendimento \citep{livro3}, conforme descrito a seguir;
+\begin{itemize}
+    \item Canal único: possui apenas uma instalação de atendimento e pode ter um ou mais postos de atendimento em série.
+    \item Canal múltiplo: possui mais de uma instalação em paralelo, atuando de forma independente.
+    \item Atendimento único: acontece em um mesmo posto de atendimento de forma integral. 
+    \item Atendimento múltiplo: acontece em mais de uma instalação de atendimento em série e existe dependência de uma para outra.
+\end{itemize}
+
+\subsection{Atendimento}
+
+Outro aspecto importante das filas é a disciplina de atendimento, que representa a ordem em que os cliente são atendidos. Neste caso, diferentes critérios podem ser adotados para que o atendimento ocorra de fato, são eles \citep{livro4}:
+
+\begin{itemize}
+    \item Ordem de chegada: neste caso existem duas situações comumente empregadas, o primeiro a chegar será o primeiro a ser atendido, também chamado de FCFS, sigla em inglês para \textit{first come first served}, ou o último a chegar será o primeiro a ser atendido, também chamado de LCFS, sigla em inglês para \textit{last come firts served}.
+    \item Atendimento prioritário: neste caso, também há duas situações, o primeiro,  chamado de preemptivo, clientes prioritários tem preferência para utilizarem o serviço, independente do sistema estar em uso ou não. Caso um cliente com menor prioridade esteja utilizando o serviço, ele é interrompido para dar a vez aquele com maior preferência. O segundo, é o caso não-preemptivo, e assim como o anterior os clientes com prioridade tem preferência em relação aos demais, no entanto, eles apenas vão para o início da fila, ou seja, se um cliente com menor prioridade estiver utilizando o sistema, ele não é interrompido.
+    \item Ordem aleatória: neste caso não há prioridade nem ordem pré-definida, o sistema escolhe de forma aleatória quem vai acessá-lo.
+\end{itemize}
+
+\subsection{Capacidade de espera}
+
+Algumas filas apresentam limitações na disposição de espaços na filas, de forma que, ao chegar a um determinado número, nenhum novo cliente poderá ingressar a fila até que um espaço seja vago \citep{livro1}. Este caso é chamado de sistema de fila finita, ou seja, existe um limite finito para a quantidade de clientes no sistema. Em contra ponto, existe também o sistema de fila infinito, onde os clientes que chegam podem ingressar a fila, independente do número de clientes que já estejam nela \citep{livro4}.
+   
+\subsection{Notação}
+
+A notação de Kendall, proposta em 1953, é a mais utilizada atualmente para descrever uma fila \citep{livro1}. Essa notação consiste nos seguintes símbolos: A/B/c/K/Z, onde A representa a distribuição de tempo entre chegadas, B a distribuição do tempo de serviço, c o número de servidores, K a capacidade da fila de espera e Z a disciplina de atendimento do sistema \citep{livro4}. Além disso, existem uma notação padrão que é adotada para cada símbolo. Essas informações são apresentada na Tabela \ref{notacao}.
+
+Para A e B existem as seguintes opções:
+\begin{table}[ht]
+    \centering
+    \caption{Notação de fila - A/B/c/k/Z. Fonte: \cite{livro4}}
+    \label{notacao}
+    \begin{tabular}{ |c|c|c| } 
+    \hline
+    \textbf{Símbolo} & \textbf{Notação} & \textbf{Significado} \\ \hline
+    \multirow{5}{15em}{Distribuição de tempo entre chegadas ``A'' e Distribuição de tempo de serviço ``B''}  &  M & distribuição exponencial \\ 
+         & D & distribuição determinística \\ 
+         & $E_k$ & distribuição de Erlang \\ 
+         & U & distribuição uniforme \\ 
+         & G & distribuição geral \\ \hline
+    Número paralelo de servidores ``c'' & 1,2,3,$\cdots$,$\infty$ & \\ \hline
+    Restrição na capacidade do sistema ``K''  & 1,2,3,$\cdots$,$\infty$ & \\ \hline
+    \multirow{5}{10em}{Disciplina da fila ``Z''} & FCFS & \textit{first come first served} \\ 
+    & LCFS & \textit{last come first served} \\ 
+    & RSS & seleção aleatória \\
+    & PR & com prioridade \\
+    & GD & disciplina geral \\
+    \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Fila M/M/1}
+
+Definidas as características principais de filas, é importante compreender os tipos de filas. Para explicar a fila do tipo M/M/1, é necessário primeiro definir os seguintes parâmetros: primeiro, as chegadas seguem o processo de Poisson, o serviço segue a distribuição exponencial e um único servidor atende em ordem de chegada dos usuários. Serviços e chegadas são processos interdependentes, além disso, não há limitação para o número de clientes na fila de espera, desta forma, em algum momento, todos os usuários serão atendidos \citep{livro3}. Ou seja:
+\\ $A = M$, processo de chegada, definido como distribuição de Poisson.
+\\ $B = M$ processo de atendimento, definido como distribuição exponencial.
+\\ $c = 1$ único canal de atendimento.
+\\$k = \infty$ não há limite de usuários na fila de espera.
+
+
+Desta forma, $A(t) = 1 - \epsilon^{\lambda t}$ e $B(t) = 1 - \epsilon^{\mu t}$ são as distribuições do intervalo entre chegadas e duração do serviço, respectivamente. Os parâmetros $\lambda$ e $\mu$ são chamados de taxas, pois representam o número médio de usuários que chegam ou são atendidos por unidade de tempo \citep{livro1}.
+
+
+
+
+Para entender como o sistema está operando é necessário calcular a  taxa média de circulação dos usuários através do sistema, também chamada de taxa de utilização do sistema, denotada pelo símbolo $\rho$ \citep{livro4}. Ela é definida pela equação abaixo:  
+
+ \begin{equation}
+    \rho = \frac{\lambda}{\mu}
+\label{Equação}
+\end{equation} 
+
+Quando $\rho > 1 (\lambda > \mu)$, o número médio de chegadas excede a taxa média de atendimento do sistema, de maneira que, conforme o passar do tempo a fila aumenta cada vez mais e o sistema nunca consiga esvaziar a fila \citep{livro1}. Para alcançar um estado de equilíbrio, onde todos na fila sejam atendidos em algum momento, $\rho$ deve ser estritamente menor que 1, caso contrário o sistema dificilmente conseguirá atender todos os usuários na fila de espera \citep{teoriarevisao}. 
+
+Outra importante informação a ser calculada é o número médio de usuários na fila e no sistema. Seja $N$ o número de usuários no sistema em regime estacionário, ou seja, não se altera de acordo com o tempo, e $L$ a média, temos:
+
+\begin{equation}
+    L = \frac{\rho}{(1-\rho)} = \frac{\lambda}{\mu - \lambda}
+\label{Equação}
+\end{equation} 
+
+Seja $L_q$ o número médio de usuários na fila, temos:  
+
+\begin{equation}
+    L_q = \frac{\rho ^2}{(1-\rho)} = \frac{\lambda ^2}{\mu(\mu - \lambda)}
+\label{Equação}    
+\end{equation}
+
+Seja $W$ o tempo gasto no sistema, temos que seu valor esperado é denotado por:
+
+\begin{equation}
+    W = \frac{1}{(\mu - \lambda)} 
+\label{Equação}
+\end{equation}
+
+E $W_q$, o tempo médio na fila, representado pela equação:
+
+\begin{equation}
+    W_q = \frac{\lambda}{\mu(\mu - \lambda)} 
+\label{Equação}
+\end{equation}
+
+Para finalizar, vamos estabelecer algumas relações entre as medidas de desempenho do sistema, que serão utilizadas em deduções da seção a seguir. As expressões se chamam fórmulas de Little, pois foram demonstradas em 1961 por Little em seu trabalho publicado, elas relacionam o número médio de usuários com o tempo médio de espera \citep{livro1}. Para a fila M/M/1 valem as seguintes relações:
+
+\begin{equation}
+    L = \lambda W
+\end{equation}
+
+\begin{equation}
+    L_q = \lambda W_q
+\end{equation}
+
+\subsection{Filas M/M/c}
+
+A fila M/M/c é uma variante da fila M/M/1, no entanto, $c$ indica o número de servidores idênticos que atuam em paralelo atendendo usuários provenientes de uma única fila \citep{livro1}. Devido as semelhanças, algumas condições da fila M/M/1 também se aplicam a esse tipo de fila. 
+
+Para explicar a fila M/M/c, definiremos as taxas $\lambda_n$ e $\mu_n$, sendo $\mu_n = c \mu$ para $n  \geq c$, $\mu_n = n \mu$ para $1 \leq n \geq c$ e ainda $\lambda_n = \lambda$, $\forall n \geq 0$ \citep{livro1}. Definimos $\rho= \frac{\lambda}{c \mu}$, e a mesma interpretação anterior vale para esse caso, sendo $\rho < 1$, isto implica que, $\rho$ deve ser estritamente menor que 1, para que a condição de equilíbrio seja alcançada \citep{teoriarevisao}.
+
+A partir das fórmulas de Little vamos deduzir as equações que representam as medidas de desempenho da fila M/M/c \citep{livro4}. Sendo assim:
+
+\begin{equation}
+    L_q = \left( \frac{(\lambda/ \mu)^c \lambda \mu}{(c-1)!(c \mu - \lambda)^2} \right) \pi_0
+\end{equation}
+
+A partir de $L_q$ podemos obter $W_q$ e em seguida $W$ e $L$. Desta forma:
+
+\begin{equation}
+    W_q = \frac{L_q}{\lambda} = \left( \frac{(\lambda/ \mu)^c  \mu}{(c-1)!(c \mu - \lambda)^2} \right) \pi_0
+\end{equation}
+
+\begin{equation}
+    W = \frac{1}{\mu} + W_q = \frac{1}{\mu} + \left( \frac{(\lambda/ \mu)^c  \mu}{(c-1)!(c \mu - \lambda)^2} \right) \pi_0
+\end{equation}
+
+\begin{equation}
+    L = \lambda W = \frac{\lambda}{\mu} +  \left( \frac{(\lambda/ \mu)^c  \lambda \mu}{(c-1)!(c \mu - \lambda)^2} \right) \pi_0
+\end{equation}
+
+Apesar do acréscimo na dificuldade algébrica, as distribuições de tempo de espera na fila e no sistema podem ser obtidos de maneira similar a forma utilizada na fila M/M/1 \citep{livro1}. 
+
+A próxima seção trata do processamento paralelo de imagens, que aborda a estrutura computacional necessária para que os eventos que chegam no sistema sejam processados. O ponto em comum entre essas seções é a capacidade de otimização da eficiência na alocação de recursos e na execução de tarefas. Enquanto a teoria de filas oferece uma estrutura para entender e otimizar o fluxo de trabalho em sistemas, o processamento paralelo busca acelerar a análise e manipulação dos dados, dividindo tarefas em múltiplos \textit{threads} ou processos.
+ 
+
+\section{Processamento Paralelo de Imagens}
+\label{infra}
+% Rationale para a escolha de uma infraestrutura que suporte o processamento paralelo de imagens.
+% Benefícios do processamento paralelo na análise simultânea de múltiplas imagens para detecção de veículos.
+O processamento paralelo tem papel fundamental no cenário atual pela crescente demanda por processamento de dados e computação de alto desempenho, pois permite a execução eficiente de tarefas complexas em áreas como processamento de imagem, aprendizado de máquina, simulações computacional e muito mais \citep{diplip}.
+
+ A programação paralela é baseada em métodos específicos que visam auxiliar à execução de tarefas de maneira mais rápida. Primeiramente, a divisão de tarefas que consiste em separar uma tarefa complexa em parte menores e mais simples, que podem ser executadas simultaneamente em diferentes núcleos de processamento, sejam em forma de \textit{theads} ou processos\citep{parallel}.
+
+  O segundo método é a coordenação e sincronização, que visa garantir que as subtarefas sejam executadas de forma eficiente e combinadas corretamente ao final do processamento \citep{simple}. Ambos os casos tratam-se de métodos implementados via \textit{software}, mas que dependem diretamente do \textit{hardware} para que sejam executados de maneira eficiente e, desta forma, compõem a infraestrutura de processamento paralelo.
+
+\subsection{Infraestrutura de processamento paralelo}
+
+A implementação de uma infraestrutura de processamento paralelo pode combinar diversas tecnologias, com o intuito de otimizar o processamento de tarefas. Algumas tecnologias frequentemente utilizadas são a GPU, Unidade de Processamento Central - CPU e \textit{Field Programmable Gate Array} - FPGA, que são plataformas de \textit{hardware} utilizadas para o processamento paralelo. Bibliotecas e \textit{frameworks} como \textit{Compute Unified Device Architecture} - CUDA, \textit{Open Computing Language} - OpenCL, \textit{Open Multi-Processing} - OpenMP e TensorFlow, são alguns dos \textit{softwares} que oferecem suporte à programação paralela, facilitando a implementação de algoritmos paralelos, coordenação de tarefas e otimização de \textit{hardware} \citep{parallel}. Para entender melhor como essas tecnologias empregam o processamento paralelo, as seções a seguir dedicam-se a explicar essas ferramentas, além de exemplificar as aplicações que fazem uso dessas em suas soluções.
+
+\subsection{CPU}
+
+A CPU é um chip responsável pela execução e controle de instruções de um programa \citep{livro2_processador}. A primeira CPU, o Intel 4004, surgiu em 1971, revolucionando a computação pessoal. Com apenas 2.300 transistores, era capaz de realizar 60 mil operações por segundo. Desde então, as CPUs evoluíram exponencialmente em termos de poder de processamento e eficiência energética, proporcionando aos computadores um aumento considerável da sua capacidade computacional e sua diversidade de uso \citep{livro_processador}.
+
+A CPU funciona a partir das seguintes etapas: busca, decodificação e execução, também conhecidas pelos termos em inglês \textit{fetch}, \textit{decode} e \textit{execute}, respectivamente. A primeira parte, chamada busca, consiste na localização da instrução na memória principal para ser carregada na unidade de controle da CPU. A próxima etapa, como o nome sugere, consiste na decodificação da instrução para que a CPU entenda o que precisa ser feito. A última etapa consiste na execução de fato da instrução e posterior armazenamento do resultado na memória. Essas três etapas são executadas continuamente até todas as instruções de um programa sejam executadas completamente \cite{livro_processador}. 
+
+Uma área em rápida expansão que vem se beneficiando dessa tecnologia é o processamento de imagem. Com diversas aplicações, o processamento de imagem está cada vez mais presente na sociedade. Alguns exemplos são \citep{livro2_processador}:
+\begin{itemize}
+\item Edição de Imagens: execução de \textit{softwares} como Adobe Photoshop e GIMP que utilizam CPUs para realizar tarefas como ajuste de cores, remoção de imperfeições e aplicação de efeitos especiais.
+\item Processamento de Vídeo: renderização de efeitos visuais em filmes e transmissão de vídeos em \textit{streaming} online.
+\item Reconhecimento de Padrões: execução de algoritmos de visão computacional responsáveis por reconhecimento facial e detecção de objetos.
+\item Medicina e Ciência: diagnósticos mais precisos e rápidos através da análise de imagens médicas, como tomografias computadorizadas e ressonâncias magnéticas.
+\end{itemize}
+
+Outro importante aspecto das CPUs é que sua evolução e popularização acarretou na redução do seu custo, principalmente quando comparado às GPUs. Diante disso, é plausível dizer que à CPU continua desempenhando um papel fundamental em muitas facetas do processamento de dados \citep{livro_processador}. 
+
+\subsection{GPU}
+
+A primeira GPU comercializada foi a GeForce 256, lançada pela NVIDIA em 1999 \citep{artigo_GPU}. Ela introduziu o conceito de processamento gráfico dedicado e acelerado, inaugurando uma nova era na computação gráfica. A criação da GPU transformou radicalmente não apenas os gráficos de computador, mas também o processamento de imagem em uma variedade de campos, como os jogos, medicina e inteligência artificial \citep{artigo2_GPU}.
+
+Apesar das CPUs já dominarem o campo do processamento geral de dados, ainda haviam áreas com demandas crescentes por gráficos mais avançados que exigiam capacidade de processamento ainda mais poderoso. Uma delas foi a de jogos, que se destacou pela necessidade de renderizações cada vez mais complexas para a criação de mundos cada vez mais imersivos em jogos \cite{artigo2_GPU}. 
+
+As diferenças entre a GPU e a CPU envolvem a arquitetura e função que desempenham. Em relação a função, a CPU foi desenvolvida para realizar tarefas sequenciais e de propósito geral, enquanto que a GPU realiza suas tarefas de maneira paralela e é especialista em manipulação de gráficos e cálculos matriciais \citep{artigo2_GPU}. Essas características garantem a GPU um desempenho muito acima da CPU, quando trata-se do processamento de imagem, já que esse tipo de tarefa exige principalmente a manipulação de matriz.  
+
+Em relação à arquitetura, a GPU é composta por centenas ou milhares de núcleos de processamento chamados de multiprocessadores de fluxo, cada um capaz de executar tarefas independentes simultaneamente. Além disso, GPUs usam uma arquitetura de pipeline para renderizar gráficos, isso inclui diversos estágios, que envolvem transformação geométrica, rasterização e \textit{shading}, que são executados em paralelo para acelerar a renderização de imagens. Por fim, GPUs possuem sua própria memória dedicada, desenvolvida para otimizar o acesso e torná-lo mais rápido, isto contribui para o processamento eficiente de grandes conjuntos de dados de imagem \citep{artigo_GPU}.
+
+Esta alta capacidade de processamento de imagem contribuiu em diversas áreas, como inteligência artificial e aprendizagem de máquina, que utilizam algoritmos de aprendizado, como redes neurais convolucionais, que exigem alto poder computacional para treinamento e inferência. Além disso, nas áreas da física e química, as GPUs são utilizadas para simulações complexas que requerem grandes volumes de dados \citep{artigo2_GPU}.
+
+Em resumo, o uso da GPU evoluiu de uma ferramenta utilizada proeminentemente na renderização de gráficos em jogos, para um instrumento essencial em uma gama de aplicações de processamento de imagem, permitindo assim descobertas e inovações em diversas áreas.
+
+A seção a seguir aborda a área de aprendizagem profundo e a arquitetura YOLO, sendo estas duas ferramentas que desempenham um papel bastante relevante em cenários onde é necessária a detecção de objetos em tempo real, como veículos autônomos, vigilância e assistência médica \citep{yolov1}. No contexto de infraestrutura de processamento de imagens, a integração do processamento paralelo de imagem com a ferramenta YOLO, tem grande relevância pois resulta em sistemas capazes de analisar e interpretar, em tempo real, grandes volumes de dados visuais, isto contribui significativamente em pesquisas em áreas como segurança, saúde e automação industrial \citep{yolov5}. 
+
+
+\section{Aprendizado Profundo no Processamento de Imagem}
+\label{yolo}
+
+A aprendizagem profunda, também conhecida como \textit{deep learning}, é uma subárea da inteligência artificial, que se dedica ao desenvolvimento de algoritmos capazes de aprender e realizar tarefas complexas a partir de dados \citep{artigo2_deepl}. A maioria das soluções de aprendizado profundo utiliza redes neurais, por isso recebem o nome de redes neurais profundas. O treinamento dessas redes neurais artificiais é feito através da utilização de múltiplas camadas e parâmetros, isto permite que o sistema aprenda representações hierárquicas dos dados \citep{artigo_deepl}. 
+
+Um dos tipos de redes neurais de aprendizado profundo que vem ganhando destaque é a rede neural convolucional, ou \textit{Convolutional Neural Network} - CNN, devido a sua capacidade de processamento de dados em grande escala para aplicações, como reconhecimento de padrões, classificação de imagens, detecção de objetos e segmentação semântica \citep{artigo2_cnn}. 
+
+As CNNs são projetadas para reconhecer padrões em dados de imagem, através da aplicação de operações de convolução  e \textit{pooling}, com o objetivo de condensar as características mais relevantes para o aprendizado da rede \citep{artigo_cnn}. 
+
+Diante disso, a arquitetura baseada em CNN chamada YOLO, sigla em inglês para \textit{You Only Look Once}, foi criada. Esta ferramenta provê uma rede neural convolucional de maneira mais acessível, e se destaca por sua eficiência no reconhecimento e detecção em tempo real de objetos, que permite localizar e classificar múltiplos objetos em uma único acesso a rede neural. A seção a seguir dedica-se a detalhar mais esta arquitetura, que vem se destacando e ganhando novas versões ao longo dos anos.
+
+\subsection{YOLO}
+
+O YOLO é uma arquitetura de rede neural convolucional desenvolvida para problemas de detecção de objetos em imagem ou vídeo em tempo real \citep{artigo2_yolo}. Ela possui diversas versões, sendo o YOLOv9 lançada em 2024 pela Ultralytics\footnote{https://www.ultralytics.com/pt/}. 
+
+Diferentemente dos métodos tradicionais de detecção de objetos que dividem a imagem em várias regiões para aplicação do classificador, a YOLO utiliza a regressão de \textit{bounding boxes}. Desta forma, para fazer a classificação, a YOLO trata a imagem como uma grade de células e calcula as probabilidades das classes e as coordenadas das \textit{bounding boxes} para os objetos em cada célula \citep{yolov5}.
+
+A utilização da YOLO se destaca pela sua capacidade de processamento de grande volume de dados, além de prover um processamento rápido. Algumas áreas de aplicações que se destacam no uso dessa ferramenta são:
+\begin{itemize}
+    \item Sistemas de segurança: no monitoramento de rodovias, reconhecimento facial para acesso a ambientes e detecção de intrusos \citep{artigo2_yolo}.
+    \item Robótica: sistemas embarcados em robô que tem como objetivo identificar, evitar ou manipular obstáculos no ambiente \citep{artigo_yolo}.
+    \item Veículos autônomos: detecção de pessoas e objetos para auxílio à navegação autônoma \citep{artigo2_yolo}.
+\end{itemize}
+
+Outra importante característica da YOLO é a compatibilidade com diferentes infraestruturas, isto porque algumas de suas versões possuem variações desenvolvidas com o intuito de prover compatibilidade com restrições computacionais, tornando-o acessível para utilização em diferentes contextos e especificidades, como é o caso de sistemas embarcados que possuem memória e capacidade de processamento limitados \citep{yolov1}. 
+
+Por fim, vale ressaltar que o aprendizado profundo, especialmente por meio de CNNs e ferramentas como YOLO, tem transformado consideravelmente a capacidade de processamento e análise de diversos sistemas em tempo real, abrindo portas para uma gama de aplicações, além de impulsionar avanços significativos em muitas áreas.
+
+A seção a seguir aborda duas arquiteturas comumente utilizadas em se tratando de processamento de \textit{big data}, com o objetivo de explicar os detalhes do funcionamento, além das limitações que apresentam as duas abordagens. 
+
+\section{Arquiteturas de Processamento de Dados}
+
+As arquiteturas de processamento de dados Lambda e Kappa surgiram como soluções para lidar com o volume massivo de dados em tempo real e histórico no contexto de big data. A arquitetura Lambda, proposta por Nathan Marz em 2011, é um padrão genérico, escalável e tolerante a falhas que aplica funções arbitrárias em conjuntos de dados arbitrários com baixa latência. Ela é composta por três camadas principais: a camada de batch, que armazena um conjunto de dados mestre imutável e pré-computa visões batch; a camada de velocidade (speed), que indexa visões em tempo real para compensar a latência da camada de batch; e a camada de serving, que mescla os resultados das duas camadas anteriores para responder a consultas ad-hoc\cite{lekkala2020leveraging}. Tecnologias comuns incluem Apache Hadoop para batch, Apache Spark para velocidade e Apache Cassandra para serving .
+
+\subsection{Arquitetura Lambda}
+
+A arquitetura Lambda é composta por três camadas principais: a camada de batch, que processa dados históricos em lotes para visões precisas; a camada de velocidade (speed layer), que lida com dados em tempo real para insights imediatos; e a camada de serving, que combina os resultados de ambas para consultas de baixa latência \cite{lambda_kappa_1}. Essa estrutura é ideal para sistemas que necessitam de análises complexas, integrando dados legados e garantindo tolerância a falhas. 
+
+Processamento Híbrido: Permite lidar com dados históricos e em tempo real simultaneamente, fornecendo uma visão completa e precisa dos dados, o que é essencial para análises que exigem precisão em lotes grandes.
+Tolerância a Falhas e Escalabilidade: Projetada para ser robusta, escalando horizontalmente e lidando com grandes volumes de dados sem perda de integridade.
+Integração com Sistemas Legados: Facilita a incorporação de fluxos de trabalho batch existentes, tornando-a versátil para ambientes mistos.
+Alta Precisão: A camada de batch garante resultados exatos para análises históricas, como agregações diárias ou semanais.
+
+\textbf{Camada de lote:} Esta camada processa os dados históricos em grandes volumes e fornece resultados exatos, porém com maior latência. A camada lote é responsável por fazer análises mais detalhadas e precisas, mas geralmente leva mais tempo para fornecer os resultados \cite{lambda_kappa_2}.
+
+\textbf{Camada de \textit{Stream} ou tempo-real:} Processa os dados à medida que eles chegam, permitindo \textit{insights} rápidos em baixa latência \cite{lambda_kappa_1}. No entanto, os resultados são parciais, pois a camada de \textit{stream} lida apenas com dados em tempo real, que podem não oferecer uma visão completa do histórico.
+
+\textbf{Camada de Serviço:} Essa camada combina os resultados de ambas as camadas, lote e \textit{stream}, entregando dados prontos para consumo pelos usuários ou aplicações. O objetivo é fornecer tanto análises rápidas quanto precisas, através da união dos resultados das duas camadas.
+
+\subsubsection{Características da Arquitetura Lambda}
+\textbf{Baixa latência:} O processamento em tempo real permite que os dados sejam consumidos rapidamente\cite{lekkala2020leveraging}.
+\textbf{Alta precisão}: A camada de lote garante que os dados históricos sejam processados com maior exatidão \cite{lekkala2020leveraging}.
+\textbf{Resiliência:} É projetada para ser tolerante a falhas, pois mantém redundâncias de processamento\cite{feick2018fundamentals}.
+
+
+\subsubsection{Pontos Fracos da Lambda}
+
+\textbf{Complexidade:} A maior desvantagem da arquitetura lambda é a duplicidade de código, já que a lógica de processamento deve ser implementada tanto na camada de lote quanto na de \textit{stream}, aumentando a complexidade de desenvolvimento e manutenção \cite{lambda_kappa_1}.
+\textbf{Custo:} Manter duas camadas de processamento pode resultar em maiores custos operacionais, pois é necessário um suporte de infraestrutura para ambos os pipelines\cite{feick2018fundamentals}.
+\textbf{Latência na camada de lote:} A camada de lote, por lidar com grandes volumes de dados históricos, possui uma latência mais elevada\cite{feick2018fundamentals}.
+
+\subsection{Arquitetura Kappa}
+
+A Arquitetura kappa é uma simplificação da Lambda, eliminando a camada de \textit{batch} e focando exclusivamente no processamento de \textit{streams} \cite{lambda_kappa_1}. Os dados são transmitidos apenas por um sistema de \textit{streaming} rápido, sem armazenamento permanente. Tecnologias como Apache Spark e Kafka são usadas, permitindo que o \textit{batch} seja aproximado como um \textit{stream} limitado.
+
+Quando há necessidade de reprocessar os dados históricos, o sistema reinicia o pipeline de \textit{stream} para reprocessar os dados desde o início. Isso simplifica o design do sistema e reduz a duplicidade de código presentes na lambda.
+
+\subsubsection{Características da Arquitetura Kappa}
+
+\textbf{Simplicidade:} Com uma única camada de \textit{stream}, a arquitetura Kappa é mais fácil de implementar e manter \cite{feick2018fundamentals}.
+\textbf{Processamento Contínuo:} Lida com o processamento incremental de dados em tempo real e históricos de forma contínua \cite{ounacer2017new}.
+\textbf{Reprocessamento Flexível:} Para reprocessar dados antigos, basta reiniciar o pipeline de \textit{stream} e processar os eventos desde o início\cite{feick2018fundamentals}.
+
+A arquitetura kappa é ideal para sistemas de monitoramento contínuo, como em aplicações de internet das coisas, onde os dados dos sensores precisam ser processados continuamente e em tempo real. Além de sistemas de monitoramento de redes de transporte e tráfego são exemplos onde o Kappa pode ser eficaz.
+
+\subsubsection{Pontos Fracos da Kappa}
+
+\textbf{Reprocessamento Ineficiente:} Em cenários onde há a necessidade de reprocessar grandes volumes de dados históricos com alta precisão, o kappa pode não ser tão eficiente quanto a lambda, isso porque reprocessar dados antigos em um pipeline de \textit{stream} pode ser mais demorado. 
+\textbf{Dados Muito Complexos:} Embora seja ótima para sistemas em tempo real, a kappa pode não ser ideal para cenários onde há uma separação clara entre dados históricos e em tempo real, ou onde a precisão dos dados históricos é fundamental\cite{feick2018fundamentals}.
+\textbf{Latência e Custo:} Embora mais simples, o fato de a kappa depender de uma única camada de \textit{stream} pode implicar em custos maiores quando há uma grande quantidade de dados a serem reprocessados ou se a análise histórica for muito complexa \cite{feick2018fundamentals}.
+
+
+As arquiteturas Lambda e Kappa oferecem diferentes abordagens para o processamento de dados em larga escala. Enquanto a arquitetura lambda é mais indicada quando há necessidade de lidar com grandes volumes de dados históricos de maneira precisa, além de análises rápidas em tempo real. No entanto, sua implementação é complexa e custosa devido as camadas separadas. A arquitetura kappa, por sua vez, é mais simples e eficaz para cenários de processamento contínuo, como é o caso de sistemas em tempo real, porém apresenta limitações quando se trata de reprocessamento de dados históricos em grandes volumes. A escolha entre lambda e kappa depende, portanto, dos requisitos específicos do sistema, como a necessidade de precisão, latência, complexidade e custo.
+
+A seção a seguir discute a integração das tecnologias apresentadas até aqui, com o intuito de explicar qual o papel elas desempenham e podem agregar para soluções de processamento em tempo real. 
+
+\section{Integração de Tecnologias na Infraestrutura Proposta}
+\label{integracao}
+% Descrição de como as tecnologias (Kafka, teoria de filas, YOLO v8) se integram de forma sinérgica para criar uma infraestrutura eficaz de processamento paralelo.
+% Benefícios da cooperação entre essas tecnologias para otimizar o monitoramento de veículos em tempo real.
+A integração de tecnologia é a base para a criação de uma solução robusta e eficiente, principalmente quando se trata do processamento de grandes volumes de dados. A combinação de diferentes ferramentas, bibliotecas e \textit{frameworks}, oferece a oportunidade de extrair o máximo do potencial que cada tecnologia tem a oferecer. 
+
+Neste trabalho, as tecnologias utilizadas são empregadas para processar grandes volumes de imagens, que são captadas através do monitoramento de rodovias, para posterior processamento e utilização no processo de tomada de decisão informada. Analisando as dificuldades de desenvolver uma solução para este problema, foi identificado que a etapa de detecção de objetos contribui significativamente no tempo de processamento das imagens, desta forma, a arquitetura proposta tem como objetivo minimizar este tempo para que as informações cheguem em tempo hábil aos usuários do sistema.
+
+Diante desta demanda, este trabalho propõe a utilização das seguintes tecnologias, de maneira integrada, para propor uma solução de processamento paralelo em baixa latência, que atenda as demandas de informações provenientes dos dados processados:
+
+\begin{itemize}
+    \item Apache Kafka: o Kafka é uma plataforma de \textit{streaming} distribuída, que pode ser usada para processamento de eventos em tempo real \citep{largescale}. Entre as tarefas que ele desempenha em uma arquitetura de processamento de dados, podemos destacar a ingestão e distribuição eficiente de dados. A sua utilização permite que o sistema lide com grandes volumes de dados, além da distribuição dos dados para processamento paralelo de maneira escalável \citep{artigo_kafka}.
+    \item Teoria de filas: a teoria de filas é utilizada para modelar e analisar sistemas de filas, como filas de processamento de dados\citep{analysis}. A utilização dessa teoria é desejável quando há objetivo de otimizar a alocação de recursos computacionais, garantindo que o processamento dos eventos seja realizado de forma eficiente, evitando gargalos e maximizando a utilização dos recursos disponíveis \citep{teoriarevisao}.
+    \item CPU e GPU: ambos são unidades de processamento e desempenham papéis importantes na detecção de objetos em imagens \citep{parallel}. Em uma arquitetura de processamento de dados, a CPU pode ser utilizada para tarefas de pré-processamento de dados, coordenação de fluxo de trabalho e execução de operações que não são facilmente paralelizáveis. A GPU pode ser empregada na realização de cálculos intensivos em paralelo, como a execução de algoritmos de aprendizado profundo utilizados na detecção de objetos \citep{livro2_processador}.
+    \item YOLO V8: a YOLO é um modelo de detecção de objetos em tempo real que se destaca por sua eficiência e precisão \citep{safety}. Dentro de uma arquitetura de processamento de imagens ela pode ser utilizada para realizar detecção de objetos em tempo real com alta taxa de quadros por segundo, o que é crucial para aplicações de monitoramento, onde a detecção rápida e precisa de objetos é essencial para garantir a eficiência \citep{artigo2_yolo}.
+\end{itemize}
+
+Em resumo, o emprego destas ferramentas apresenta grande potencial em uma arquitetura de processamento de dados, pois apresenta maneiras de otimizar a detecção de objetos em imagens, contribuindo significativamente para pesquisas na área. A seção a seguir apresenta os trabalhos relacionados, que tem por objetivo discutir outras pesquisas que utilizam as tecnologias abordadas nesta seção e apresentar as contribuições desta pesquisa em relação ao que já existe na literatura atual.
+
+
+
+\section{Trabalhos Relacionados}
+\label{relacionados}
+Diversos trabalhos podem ser encontrados na literatura que fazem uso das ferramentas utilizadas na construção de infraestruturas para processamento de imagens, diante disso, esta seção dedica-se a apresentar os trabalhos relacionados, com o objetivo destacar suas contribuições para o estado da arte. A Seção \ref{apache} aborda o uso do Kafka em relação à gestão de dados e contribuições para o processamento de dados em tempo real. A seção \ref{teoria} aborda o uso de teoria de filas no contexto de processamento de dados.
+
+Por fim, a Seção \ref{análisecomp} apresenta uma análise comparativa entre os trabalhos relacionados e a solução proposta nesta pesquisa, avaliando as contribuições e nuances entre eles. Para facilitar a compreensão e comparação direta entre as soluções propostas, é apresentada uma tabela abrangente, com o objetivo de servir como ferramenta visual que destaca os principais aspectos de cada abordagem. Essa comparação sistemática visa oferecer aos leitores uma visão consolidada das abordagens existentes, permitindo uma avaliação crítica e informada das lacunas na pesquisa atual e identificação de oportunidades para melhorias ou inovações.
+
+\subsection{Apache Kafka}
+\label{apache}
+O trabalho de \cite{largescale} emprega o Apache Kafka para o processamento em tempo real de imagens de larga escala, provenientes de um grande número de câmeras. O estudo visa superar as limitações de processamento de grande volume de dados, a partir do emprego de ferramentas que podem auxiliar a otimização da análise das imagens, focando não somente no uso de CPUs e GPUs, que apesar de oferecerem poder de processamento, não são capazes de gerir os dados que são captados das fontes, de maneira eficiente.
+
+O texto traz algumas motivações para o uso do Kafka, primeiramente, em relação a durabilidade dos dados, que ficam armazenados no sistema de arquivos, o que garante durabilidade sem esforços adicionais. Segundo, em comparação a outras soluções, a medida que as mensagens se acumulam para serem processadas, o desempenho do sistema é afetado, porém, com o Kafka a eficiência não é expressivamente reduzida, ainda que, uma grande quantidade de dados sejam armazenadas. 
+
+Em terceiro, o Kafka é tolerante a falhas, isto se deve pelo fato das mensagens que são armazenadas no sistema de arquivos serem replicadas pelo \textit{broker}. Enquanto outros sistema de mensagem excluem as mensagens imediatamente após serem confirmadas pelo consumidor, o Kafka permanece com as mensagens até um período estabelecido e só depois faz a exclusão.
+
+Desta forma, o trabalho propõe o uso do Apache Kafka, que oferece vantagens em relação as demais sistemas concorrentes, principalmente em relação ao armazenamento temporário dos dados a ser processados, atuando como um \textit{buffer}, onde os dados permanecem até serem consumidos através de uma fila, pela camada de processamento. De acordo com a metodologia do texto, o Kafka é utilizado em três partes principais do sistema proposto pelo trabalho:
+
+1. Detecção de quadros: esta parte é responsável por detectar quadros de vídeo a partir do canal de fluxo e produzir mensagens. Vários nós podem detectar dados de um ou vários canais, dependendo da capacidade de recursos de cada nó. Os quadros de vídeo são transmitidos para o Kafka \textit{broker}.
+
+2. Kafka \textit{Broker}: nesta parte, os dados de fluxo transmitidos da parte anterior são armazenados em uma fila de \textit{buffer}. Como a velocidade de processamento do fluxo é geralmente mais lenta do que a taxa de chegada, é necessário armazenar temporariamente os dados para processamento posterior.
+
+3. Aplicação de processamento de imagem: essa camada é responsável por executar as operações de processamento de imagem. Cada nó da camada tem uma aplicação de processamento de imagem que acessa o Kafka \textit{broker} para obter os dados. Como cada nó realiza a mesma operação, que consiste em processar os quadros. O quadro é como um conjunto de dados relacionados, que formam a unidade de processamento.
+
+Segundo o texto, essa abordagem é especialmente relevante em cenários onde a capacidade de processamento de imagens em tempo real é essencial, como em sistemas de vigilância, monitoramento de tráfego, análise de vídeo em tempo real e outras aplicações que envolvem o processamento de grandes volumes de dados de imagem, de forma distribuída e eficiente.
+
+O trabalho de \cite{event} também utiliza o Kafka em sua metodologia, neste caso, com o objetivo de fazer o rastreamento de veículos em tempo real. Além do papel de gestão dos dados, neste trabalho o Kafka também é empregado para executar algoritmos de aprendizado de máquina em tempo real. 
+
+No sistema proposto, as câmeras de vigilância capturam e transmitem dados para microsserviços, que filtram os veículos com base em seu tipo, cor e velocidade. Os microsserviços publicam os dados nos tópicos relevantes do Apache Kafka. Em seguida, os classificadores de junção automática combinam todas as possibilidades, formando tópicos de tipo-cor, tipo-velocidade, cor-velocidade e tipo-cor-velocidade. Quando os assinantes fazem uma consulta, o sistema os inscreve nos tópicos relevantes, permitindo a comunicação persistente por meio de estruturas de fila.
+
+Desta forma, o Kafka desempenha um papel fundamental na ingestão e processamento de dados em tempo real, permitindo que o sistema rastreie veículos específicos com base em seus atributos, como tipo de veículo, cor e velocidade. Além disso, o sistema utiliza a arquitetura de microsserviços e a containerização para flexibilidade e escalabilidade, aproveitando as características do Kafka como um sistema de mensagens de publicação/assinatura para comunicação persistente. 
+
+O trabalho de \cite{diplip} aborda os desafios de processamento de dados de imagens em grande escala em tempo real usando inferência de modelo de aprendizagem profunda, através de uma plataforma de processamento paralelo distribuído. Ele permite que os usuários processem facilmente modelos de aprendizagem profunda treinados para processar imagens em tempo real em um ambiente de processamento paralelo distribuído em alta velocidade, por meio da distribuição do contêiner de máquina virtual. 
+
+A plataforma fornece uma camada de \textit{buffer} para armazenar temporariamente os dados de \textit{streaming} em tempo real, permitindo um processamento confiável em tempo real. Além disso, ele suporta serviços de orquestração para executar o processamento de imagem em tempo real com base em um modelo de aprendizagem profunda em um ambiente paralelo distribuído, fornecendo várias tarefas, como alocação de recursos, extensão de recursos, implantação de ambiente de programação virtual, bem como um modelo de aprendizagem profunda treinado e provisão de ambiente de processamento em tempo real automatizado, garantindo a gestão eficiente de recursos distribuídos e processamento escalável de imagens.
+
+\subsection{Teoria de Filas no Processamento de Dados}
+\label{teoria}
+
+% O trabalho de \cite{analysis} tem como objetivo analisar e modelar o tráfego de câmeras industriais, com o intuito de otimizar a transmissão de dados coletados por essas câmeras. O estudo visa garantir a precisão e eficiência da transmissão de dados, levando em consideração a resolução da câmera, a taxa de quadros de aquisição da câmera e o formato de pixel das imagens coletadas. Além disso, o trabalho busca calcular a utilização ideal da largura de banda e o tamanho do \textit{buffer}, sob uma taxa de perda de pacotes tolerável, a fim de melhorar a eficiência da transmissão e reduzir os custos do sistema.
+
+% Através da aplicação da teoria de filas, é feita a modelagem do tráfego de câmeras industriais e a otimização da transmissão de dados. A teoria de filas permite a análise da distribuição de chegada de pacotes, a estabilidade dinâmica da fila e o equilíbrio entre chegadas e saídas de pacotes, fornecendo uma base sólida para a modelagem e otimização do tráfego de câmeras industriais.
+
+% O trabalho de \cite{broadcasting} trata de um estudo que analisa a distribuição do atraso na transmissão de dados da \textit{China Multimedia Mobile Broadcasting} - CMMB, onde é identificado que a multiplexação é responsável pela maior parte desse atraso. Diante disso, é proposto um método que tem como objetivo a melhoria no controle e agendamento na multiplexação, através da utilização da teoria das filas, que tem por objetivo minimizar atrasos nessa etapa. 
+
+% Segundo o texto, o CMMB é um sistema de transmissão de dados multimídia móvel que utiliza satélites de banda S de alta potência e sistemas de aumento terrestre para transmitir dados de serviço ao mesmo tempo que o conteúdo, formando um sistema de transmissão multimídia interativo bidirecional. 
+
+% O sistema CMMB é capaz de transmitir grandes quantidades de dados por meio de cache de dados, multiplexação e embaralhamento. Além disso, ele transmite dados unidirecionais de forma eficiente, permitindo a transmissão de grandes quantidades de dados, como vídeo, áudio, dados de posicionamento e informações de guia eletrônico de programação - EPG. Além disso, o sistema CMMB também é capaz de fornecer serviços interativos bidirecionais, como autorização de serviços interativos e serviços de retorno de informações.
+
+% Desta forma, a teoria das filas é usada para otimizar o desempenho desse sistema de multiplexação de serviços de multimídia móvel. A partir da análise das características comportamentais de um objeto e o desempenho dinâmico do sistema, é possível desenvolver um método de processamento ótimo entre o enfileiramento e o sistema. A partir da análise do tipo de chegada de dados de serviço, regras de enfileiramento de serviço e os modos de transmissão de multiplexação, a modelagem da teoria das filas auxiliou na identificação de maneiras para reduzir os tempos de enfileiramento de dados e multiplexação. 
+
+
+Esta seção apresenta uma análise de estudos recentes que utilizam a teoria de filas e processamento paralelo em diversos domínios, como comunicações em tempo real, computação em nuvem, aluguel de equipamentos e análise de dados. Cada trabalho é discutido em termos de suas contribuições principais e relevância para o problema abordado, destacando como os modelos de filas foram aplicados para otimizar métricas de desempenho, como latência, vazão, utilização de recursos e eficiência energética.
+
+A análise da Idade da Informação, \textit{Age of Information} - AoI, em sistemas de filas tem recebido atenção significativa devido à sua relevância em aplicações que exigem atualizações de status em tempo real, como comunicações 6G, monitoramento remoto e controle em sistemas de comunicação massiva do tipo máquina - MMTC ou comunicações de baixa latência e alta confiabilidade - URLLC. Neste contexto, o estudo de Reddy e Venkatesh\cite{reddy2025age} foca na análise da AoI em sistemas de filas com gerenciamento proativo de pacotes obsoletos, utilizando a estratégia \textit{Proactive Obsolete Packet Management} - POPMAN. A pesquisa aborda sistemas FCFS de salto único, sistemas LCFS multi-hop e sistemas LCFS de múltiplas fontes com prioridade, todos com servidores paralelos em cada par de nós. A principal ideia é mitigar o impacto da recepção de pacotes fora de ordem em sistemas com múltiplos servidores, utilizando a abordagem POPMAN para identificar e descartar pacotes obsoletos proativamente, otimizando a frescura da informação. 
+
+A abordagem POPMAN mitiga a recepção de pacotes fora de ordem, descartando proativamente pacotes obsoletos, o que reduz a AoI média em até 43,75\% em sistemas de dois servidores sob altas taxas de chegada, comparado a sistemas FCFS convencionais. As principais contribuições do trabalho incluem a derivação de expressões analíticas para AoI média e de pico - PAoI usando Sistemas Híbridos Estocásticos - SHS, a introdução da análise de Cadeias de Markov de Frescor Relativo (RF-SHS-MC) para simplificar estados discretos, e a demonstração de que a taxa de saída de pacotes em redes multi-hop é aproximadamente inversamente proporcional à AoI média.
+
+A teoria de filas é usada para modelar chegadas Poisson e tempos de serviço exponenciais (M/M/1/1), enquanto o processamento paralelo é explorado por meio de dois servidores heterogêneos por par de nós, otimizando a frescura da informação em aplicações como 6G. A abordagem SHS, combinada com RF-SHS-MC, permite análises precisas em sistemas complexos, como redes multi-hop e com múltiplas fontes. A pesquisa também mostra que dividir a taxa de serviço entre servidores pode degradar a AoI, mas o POPMAN melhora o desempenho. A escalabilidade da análise para sistemas com mais servidores é abordada, usando resultados de dois servidores como base para aproximações em configurações mais complexas, oferecendo uma abordagem versátil para avaliar a AoI em diversos cenários de rede.
+
+O estudo de Selvaraj\cite{selvaraj2024high}, apresenta uma abordagem inovadora para aprimorar sistemas de processamento em lote, utilizando contêineres com escalonamento automático e mecanismos baseados em filas para superar as limitações dos sistemas tradicionais de processamento sequencial, como altos custos e tempos de processamento prolongados. A ideia principal da pesquisa é introduzir uma estratégia de processamento paralelo que utiliza contêineres como Docker e filas de mensagens como RabbitMQ para permitir um processamento em lote escalável, econômico e de alto desempenho em ambientes de nuvem. O sistema proposto emprega um componente chamado \textit{Initiator} para ler blocos de dados, geralmente chaves primárias, de um banco de dados e enviá-los para uma fila RabbitMQ configurada como um \textit{cluster} de 3 nós para garantir confiabilidade. Vários contêineres processam esses blocos em paralelo, com mecanismos de escalonamento automático ajustando o número de contêineres com base no tamanho da fila, garantindo uso eficiente de recursos. Após a conclusão do processamento, os contêineres são descomissionados para minimizar custos na nuvem, seguindo um modelo de pagamento por uso.
+
+ Essa combinação resulta em um sistema que reduz significativamente o tempo de processamento e os custos em comparação com sistemas tradicionais de processamento em lote sequencial, conforme validado por resultados de simulação e modelagem analítica apresentados no trabalho.
+
+ O estudo de Zafarzade e Ataie\cite{zafarzade2025capacity} apresenta uma abordagem para planejamento de capacidade em uma aplicação de classificação de imagens baseada em microsserviços, implantada em uma plataforma \textit{Function-as-a-Service} - FaaS. Utilizando Redes de Filas Estendidas - EQNs e a ferramenta Java Modeling Tools - JMT, os autores modelam o fluxo de trabalho, que emprega aprendizado por ensemble, decomposto em funções independentes. A pesquisa identifica gargalos de desempenho, sob taxas de chegada de 2000 a 6000 requisição/hora, e propõe uma estratégia dinâmica que ajusta o número de instâncias de funções quando a utilização excede 90\%. Essa abordagem reduz significativamente o tempo de resposta, de 43 horas para 11 segundos em 5000 requisição/hora, e mantém a estabilidade do sistema, garantindo Qualidade de Serviço - QoS. 
+
+Os estudos apresentados demonstram a versatilidade da teoria de filas na resolução de problemas complexos em diferentes domínios, com foco em otimização de desempenho e eficiência. Comparados ao nosso trabalho, esses estudos fornecem uma base sólida para modelagem analítica e escalonamento dinâmico, no entanto, a abordagem deste trabalho se diferencia por analisar a aplicação da teoria de filas na otimização do processamento de imagem pelo Yolo em diferentes contexto de hardware, algo aplicável em sistemas em quer recursos computacionais são escassos. 
+
+% \subsection{Análise Comparativa}
+% \label{análisecomp}
+
+% Nesta seção são apresentadas as discussões sobre as soluções empregadas nos trabalhos relacionados, além das lacunas a serem exploradas e as principais diferenças em relação à proposta de solução apresentada nesta trabalho. A fim de melhorar a discussão é a tabela \ref{tab: trabalhosrela} mostra as diferenças e semelhanças entre os trabalhos relacionados e a solução proposta nesta pesquisa. Os principais aspectos utilizados para comparação foram as ferramentas empregadas na infraestrutura, aplicação da solução na área de monitoramento, detecção de objetos, capacidade de operação em tempo real e o aproveitamento do processamento paralelo.
+
+% Em relação ao trabalho de \cite{largescale}, foram realizados testes com o intuito de analisar o impacto da quantidade de nós da camada de aplicação em relação a quantidade de \textit{frames} acumulados no \textit{buffer} do Kafka ao longo do tempo. Na camada de aplicação foi utilizada uma máquina virtual com CPU quadcore e 8 GB de memória. A conclusão foi que com o número máximo de nós, neste caso 4, os testes obtiveram o melhor resultado, ou seja, menor número de \textit{frames} no \textit{buffer} ao longo do tempo.
+
+% A pesquisa deixa algumas lacunas, como o impacto de utilizar diferentes configurações de \textit{hardware} no nó de aplicação, ou seja, variação da capacidade da CPU e memória. Além disso, o trabalho não justifica a escolha do \textit{hardware} utilizado. Por fim, o próprio texto traz como trabalho futuro a substituição da CPU por uma GPU no processamento das imagens.
+
+% Em comparação com o trabalho de \cite{largescale}, esta pesquisa se destaca por trabalhar em cenários que podem responder qual a melhor abordagem, ainda que não seja empregado GPUs na metodologia. 
+
+% O trabalho de \cite{event} divide o sistema proposto em dois módulos principais, um para classificação e o outro para transmissão das mensagens. No primeiro módulo é feita a classificação para obter as características dos veículos, como tipo, cor e velocidade, a partir da análise das imagens. O segundo módulo é responsável por transmitir as mensagens para os usuários inscritos no tópico Kafka correspondente a informação desejada. 
+
+% A arquitetura YOLO V4 é utilizada neste trabalho para detecção do tipo de veículo nas imagens, informação que é utilizada nos tópicos tipo e velocidade do veículo. Aliado a isso, o algoritmo MedianFlow, da biblioteca OpenCV, foi escolhido para fazer o rastreamento de veículo, esta informação juntamente a detecção são utilizadas para o cálculo de velocidade. Para a obtenção da cor do veículo, o trabalho utilizou a arquitetura CNN AlexNet. Todos os algoritmos foram implementados utilizando \textit{containers} docker, com o intuito de facilitar a replicação, e que instalados dentro do Kafka.
+
+% Apesar de haver muitos trabalhos na literatura que empregam a aprendizagem profunda para o processamento de dados, o trabalho destaca dois diferenciais, primeiro, ele utiliza microsserviços que se comunicam através da rede, e segundo, a estrutura permite que o usuário faça o rastreio de um veículo específico em tempo real, através de vídeos captados por câmeras de trânsito. A proposta de pesquisa futura, inclui a detecção de placas, que, segundo o autor, pode auxiliar no desenvolvimento de projetos de cidades inteligentes e seguras.
+
+% O trabalho de \cite{event}, em contraponto com esta pesquisa, não utiliza métricas para garantir o processamento em tempo real, ao passo que também não mostra se o sistema é capaz de lidar com volumes crescentes de dados. A análise feita mostra como se comportam os produtores e consumidores de dados do Kafka. Enquanto este trabalho preocupa-se em entender como o sistema lida com a fila de processamento, de forma que hajam garantias de atendimento no menor tempo possível.
+
+% O trabalho de \cite{diplip}, assim como de \cite{event}, utiliza \textit{containers} Docker para facilitar a replicação de máquinas virtuais que rodam o algoritmo de detecção de objetos. O intuito do sistema, chamado DiPLIP, é permitir que os usuários utilizem facilmente modelos treinados de aprendizado profundo para processar imagens em tempo real em um ambiente de processamento paralelo e distribuído, através de contêineres Docker. O sistema é dividido em quatro partes, chamadas de camadas: camada de interface de usuário, camada mestre, camada de \textit{buffer} e camada de trabalho ou processamento.
+
+% A camada de interface de usuário permite a inserção de informações sobre os recursos necessários para o processamento das imagens. A camada mestre é responsável pelo gerenciamento dos recursos e implementação do modelo de aprendizado já treinado no \textit{container} docker. Já a camada  de \textit{buffer} é responsável por armazenar temporariamente os dados gerados em tempo real. A camada de trabalho, ou processamento, é dividida em duas parte, a primeira é o agente de recursos, que se comunica com a demais camadas, aloca os recursos, recebe as tarefas a serem executadas e cria o executor de tarefas, que é a segunda parte, responsável por executar a tarefa recebida pelo agente de recursos.
+
+% Nesse trabalho é realizado teste para analisar o tempo de processamento das imagens de acordo com o créscimo de números de nós de processamento das imagens. A solução com melhor desempenho foi a com o maior número de nós de processamento. Como o intuito do trabalho é fornecer um ambiente de processamento eficiente, onde modelos para detecção de objetos podem ser empregados de maneira paralela e distribuída, o trabalho não traz em sua metodologia um método específico. Desta forma, a pesquisa deixa lacunas que podem ser exploradas, como o emprego de outros algoritmos e arquiteturas de aprendizado profundo.
+
+% O trabalho de \cite{analysis}, assim como de \cite{broadcasting} não abordam o processamento de imagem em si, no entanto empregam em sua metodologia a teoria de filas para otimização dentro de seus contextos de aplicação, sendo assim, apenas este aspecto é de interesse nesta pesquisa. A relevância destes trabalhos está na forma como o emprego da modelagem da teoria de filas impacta diretamente na melhoria da eficiência na execução de tarefas dentro dos sistemas.
+
+% \begin{table}[h] 
+% \centering
+% \begin{tabular}{| c | c | c | c | c | c | c | c |}
+%         \hline    
+%         \textbf{Trabalhos} &  \rotatebox{90}{\textbf{Kafka}} &  \rotatebox{90}{\textbf{Yolo}} &  \rotatebox{90}{\textbf{Teoria de fila}} &  \rotatebox{90}{\textbf{Monitoramento}} &  \rotatebox{90}{\textbf{Detecção de objetos}} &  \rotatebox{90}{\textbf{Tempo real}} &  \rotatebox{90}{\textbf{Processamento paralelo}} \\ \hline
+%         \textbf{\cite{largescale}} & \sqrt & - & - & \sqrt & \sqrt & \sqrt & \sqrt \\ \hline
+%         \textbf{\cite{event}} & \sqrt & \sqrt & - & \sqrt & \sqrt & \sqrt & -  \\ \hline
+%         \textbf{\cite{diplip}} & - & - & - & - & - & \sqrt & \sqrt  \\ \hline
+%         \textbf{\cite{analysis}} & - & - & \sqrt & \sqrt & - & - & -  \\ \hline
+%         \textbf{\cite{broadcasting}} & - & - & \sqrt & - & - & - & -  \\ \hline
+%         \textbf{Este trabalho} & \sqrt & \sqrt & \sqrt & \sqrt & \sqrt & \sqrt & \sqrt \\ \hline
+%     \end{tabular}
+%     \caption{Tabela das soluções empregadas nos trabalhos relacionados em comparação com esta pesquisa.}
+%     \label{tab: trabalhosrela}
+% \end{table}
+
+%----------------------------------------------------------------------
+
+% \epigraph{\it ``Knowing how things work is the basis for appreciation, and is thus a source of civilized delight.''}{-- William Safire}
+
+% Esta seção deve conter a Revisão Bibliográfica da sua proposta de dissertação de acordo com as instruções normativas descritas.
+% \section{Referências}
+
+
+% As referências bibliográficas devem ser claras e uniformes.  Por exemplo: \citep{Knuth1984}, \citep{Abdalla2002} e \citep{Smith1999}.
+
+
+% \subsubsection{Exemplo de sub-seção}
+
+% \lipsum[1]
+
+% \section{Uso de Figuras}
+
+% A Figura~\ref{fig:exemplo} apresenta uma conjunto de servidores distribuídos entre vários países. Você deve sempre optar por utilizar figuras no formate \textbf{.eps}.
+
+% \begin{figure}[!htb]
+% 	\centering	
+%     \includegraphics[width=0.4\textwidth]{fig/distributedDatabase.eps} % <- você deve utilizar apenas .eps
+%     \caption{Banco de dados distribuído.}
+% 	\label{fig:exemplo}
+% \end{figure}
+% A seção \ref{teoria} discute como a teoria de filas é empregada na otimização no contexto do processamento de dados. 
+
+% \section{Uso de Tabelas}
+
+% Exemplo de uso de tabela abaixo:
+
+% \begin{table}[ht]
+%     \centering
+%     \caption{Legenda da tabela.}
+%     \label{quad:labeldatabela1}
+% \begin{tabular}{c c c }
+%         \hline
+%         \textbf{Parâmetros} & \textbf{Valor 1} & \textbf{Valor 2}\\ \hline
+%         \textbf{A} & 10 & 20 \\ \hline
+%         \textbf{B} & 10 & 20 \\ \hline
+%         \textbf{C} & 10 & 20 \\ \hline
+%     \end{tabular}
+% \end{table}
+
+
+% \section{Exemplo de enumeração}
+
+% Exemplo de enumeração:
+
+% \begin{enumerate}
+% 	\item alguma coisa;
+% 	\item outra coisa;
+% 	\item última coisa.
+% \end{enumerate}

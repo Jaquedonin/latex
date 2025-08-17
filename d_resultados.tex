@@ -1,0 +1,416 @@
+%% ------------------------------------------------------------------------- %%
+\chapter{Resultados e Discussões}
+\label{chp:resultados}
+
+Neste capítulo encontram-se os resultados parciais obtidos a partir da implementação dos cenários de teste. A seção a seguir mostrada o resultado dos testes utilizados para verificar a atuação do YOLOv8 no processamento das imagens e apresenta os gráficos que consolidam os tempos de processamento obtidos. Além disso, é feita uma análise comparativa entre os cenários de teste e quais obtiveram os melhores desempenhos. 
+
+
+% Esta seção pode conter os resultados do trabalho. Pode ser uma avaliação experimental, analisando as técnicas ou algoritmos propostos. Ela também pode se chamar Avaliação. O título e o conteúdo devem ser discutidos com o orientador. \lipsum[7]
+
+% \section{Descrição dos dados}
+
+% \lipsum[2]
+
+% \section{Tempo de resposta}
+
+% \begin{figure}[t]
+%      \centering
+%      \subfigure[Número de Resultados ($k$).]{
+%             \label{fig:ktime}
+%             \includegraphics[width=.44\textwidth]
+%                 {exp/KTime.eps}}
+%      \subfigure[Variando a cardinalidade]{
+%             \label{fig:datatime}
+%             \includegraphics[width=.44\textwidth]
+%                 {exp/datasetsTime.eps}}
+%      \caption{Resultado dos algoritmos em tempo de resposta.}
+%      \label{fig:exptime}
+% \end{figure}
+
+
+
+% Esta seção avalia o tempo de resposta para realizar a consulta por cada algoritmo. O tempo de resposta está sendo medido em milissegundos (Figura~\ref{fig:exptime}). 
+
+
+% A Figura \ref{fig:ktime} apresenta o tempo de resposta, variando o número de resultados $k$. SIA e SIA$^+$ apresentaram melhores resultados que o IFA. Entretanto a diferença entre o SIA o SIA$^+$ que ocorre em número de páginas lidas não se traduz plenamente no tempo de resposta. A principal razão é o que o SIA$^+$ requer maior processamento para processar dados concorrentemente, visto que nem todos os objetos de referência retornado para o grupo são relevantes, fazendo com quê mais cálculos de distância sejam executados.
+
+% Finalmente, a Figura \ref{fig:datatime} apresenta o tempo de resposta para três diferentes bases de dados.  Este gráfico comprova a eficiência do SIA e SIA$^+$ em reduzir tempo de resposta. Demonstrando que quanto maior a base, maior o ganho destas abordagens.
+
+
+\section{Execução e Análise em CPU}
+\label{sec: execucao_analise}
+
+ Para determinar o modelo de fila mais adequado, foram calculadas as médias de chegada e de processamento. A primeira foi obtida a partir da análise do sistema da SEFAZ-PB, que resultou no valor de 1000 eventos/minuto. A segunda média foi obtida a partir da implementação dos cenários de teste, que consistiu na detecção de objetos das imagens da base de dados pelo YOLOv8. Portanto, nesta seção são apresentados os resultados desse teste, para o cálculo da média de processamento e o cálculo do modelo de fila mais adequado para cada cenário. Vale salientar que cada cenário gerou duas amostras de testes, com o objetivo de detectar e remover possíveis \textit{outliers}, que impactam o cálculo da média. 
+
+ \subsection{Tempo de Processamento}
+ 
+Os gráficos das Figuras \ref{fig:mv-1}, \ref{fig:mv-2}, \ref{fig:mv-3}, \ref{fig:mv-4}, \ref{fig:mv-5}, \ref{fig:mv-6} e \ref{fig:mv-7}, apresentados abaixo, representam os tempos de processamento obtidos a partir de dois testes conduzidos em cada cenário. 
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (1).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 1.}
+    \label{fig:mv-1}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (2).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 2.}
+    \label{fig:mv-2}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (3).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 3.}
+    \label{fig:mv-3}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (4).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 4.}
+    \label{fig:mv-4}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (5).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 5.}
+    \label{fig:mv-5}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (6).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 6.}
+    \label{fig:mv-6}
+\end{figure}
+
+\begin{figure}[ht!]
+    \centering
+     \includegraphics[width=.8\textwidth]{fig/chart (7).png}
+    \caption{Gráfico dos tempo de processamento do Teste 01 e Teste 02 do cenário 7.}
+    \label{fig:mv-7}
+\end{figure}
+
+Podemos notar em todos os cenários que houve, na primeira execução, um valor de processamento muito acima do valor geral, configurando um \textit{outlier}, desta forma, ele foi descartado no cálculo da média de processamento. Em todos os cenários os valores do Teste 02 foram utilizados para o cálculo da média. 
+Para as simulações, tanto CPU quanto GPU, foi utilizada uma taxa de chegada randômica a fim de simular a distribuição de Poisson. O gráfico \ref{grafico_mv1_1} mostra essa distribuição ao longo do tempo.
+
+\begin{figure}[ht!]
+\label{grafico_mv1_1}
+    \centering
+     \includegraphics[width=0.3\textwidth]{Images/arrives.png}
+    \caption{Gráfico de tempo entre as chegadas}
+    \label{fig:teste}
+\end{figure}
+% \subsection{MV-1}
+
+% \subsection{MV-1}
+
+A primeira simulação mostra os resultados obtidos da MV-1, que consiste de 1 núcleo de processamento e 1 GB de memória RAM. A seguir temos a Figura \ref{grafico_mv1_2}, que mostra o gráfico de tempo de processamento das imagens pela YoloV8.
+
+Com o intuito de facilitar o processo de análise dos parâmetros da teoria de filas, os valores da taxa de utilização de cada cenário será agrupado em uma única tabela que será mostrada abaixo e referenciada ao longo do texto.
+
+\begin{figure}[ht!]
+\label{grafico_mv1_2}
+    \centering
+     \includegraphics[width=0.3\textwidth]{Images/Teste_1cpu (1).png}
+    \caption{Gráfico tempos de serviço}
+    \label{fig:teste_1}
+\end{figure}
+
+
+A partir desses tempos de processamento é possível calcular os parâmetros necessários para aplicar a teoria de filas e obter os tempos de espera e taxa de utilização do sistema. 
+
+A Taxa de Utilização $\rho$ é dada por:
+   \[
+   \rho = \frac{\lambda}{c \cdot \mu} = \frac{1000}{1 \times 110,19} \approx 9,07
+   \]
+   Como $\rho > 1$, o sistema está sobrecarregado, o que leva a uma fila infinita.
+
+\begin{table}[ht] 
+    \caption{Tabela com valores de taxa de utilização dos sistemas para o modelo M/M/1 de todas as MVs.}
+    \label{tab: cenarios_cpu}
+    \centering
+    \begin{tabular}{| c | c |}
+        \hline    
+        \textbf{Cenário} & \textbf{$\rho$} \\ \hline
+        MV-1 &  $\approx 9,07$ \\ \hline
+        MV-2 &  $\approx 9,06$  \\ \hline
+        MV-3 &  $\approx 5,25$ \\ \hline
+        MV-4 &  $\approx 5,05$ \\ \hline
+        MV-5 &  $\approx 4,93$ \\ \hline
+        MV-6 &  $\approx 4,39$ \\ \hline
+        MV-7 &  $\approx 4,31$ \\ \hline
+    \end{tabular}  
+\end{table} 
+
+O Tempo Médio de Espera na Fila (\(W_q\)) é dado por:
+   \[
+   W_q = \frac{\rho}{\mu (1 - \rho)}
+   \]
+   O denominador (\(1 - \rho\)) é negativo, resultando em um valor negativo para \(W_q\), indicando que a fórmula não se aplica para um sistema instável.
+
+O Tempo Médio no Sistema (\(W\)) é dado por:
+   \[
+   W = W_q + \frac{1}{\mu}
+   \]
+   Como \(W_q\) é negativo, o tempo total no sistema também é negativo, o que não condiz com a realidade, portanto, é necessário ajustar o modelo de fila.
+
+O Número Médio de Clientes na Fila (\(L_q\)) é dado por:
+   \[
+   L_q = \lambda \cdot W_q
+   \]
+   Isso também resulta em um valor negativo.
+
+O Número Médio de Clientes no Sistema (\(L\)) é dado por:
+   \[
+   L = L_q + \frac{\lambda}{\mu}
+   \]
+   Como \(L_q\) é negativo, \(L\) também é inconsistente.
+
+O Número de Servidores Ocupados para um sistema M/M/1, é o número médio de servidores ocupados, \(\rho\), ou seja, aproximadamente 9,07, o que significa que um servidor sozinho não é suficiente para atender à demanda.
+
+Os cálculos foram realizados considerando um sistema M/M/1, mas os resultados indicam valores negativos, o que não faz sentido na prática. Isso sugere que a taxa de chegada $\lambda = 1000$ é muito maior do que a taxa de serviço $\mu = 110,19$, resultando em um sistema instável onde a fila cresce indefinidamente e nunca esvazia. Podemos concluir então que os cálculos baseados no modelo M/M/1 não se aplicam corretamente para este caso, sendo necessário aplicar um modelo de fila diferente.
+
+Em todos os cenários $\frac{\lambda}{\mu}> 1$, isto significa que esse sistema possui uma fila infinita que em nenhum momento se esvazia, além disso, a fila não pode ser representada pelo modelo M/M/1, ou seja, é necessário calcular o número de servidores necessários para que $\rho < 1$ e, consequentemente, o sistema alcance um estado de equilíbrio. A tabela a seguir apresenta o número de servidores mínimos necessários para cada cenário e a taxa de utilização do serviço.
+
+
+
+Se redimensionarmos o valor de $c$, podemos obter um sistema estável:
+ \[
+   \rho = \frac{\lambda}{c \cdot \mu} < 1 
+   \]
+   \[
+   \frac{1000}{c \cdot 110,19} < 1 \Rightarrow c  > 9,07
+   \]
+Este cálculo mostra que para que o sistema se estabiliza é necessário no mínimo 10 servidores para que o sistema se estabilize, o que implica na redução significativa dos tempos de espera e garantindo que a taxa de utilização seja menor que 1 (\(\rho = 0,907\)). Os novos tempos de espera na fila e no sistema são viáveis, permitindo um fluxo mais eficiente de clientes sem filas infinitas. 
+
+A Tabela \ref{mv-1}  apresenta os valores obtidos para o novo modelo de fila com $c = 10$.
+
+\begin{table}[ht]
+\label{tabela_01}
+ 
+    \label{tab: mv-1}
+\centering
+\begin{tabular}{| c | c |c |c |c |c |c |}
+        \hline    
+        \textbf{Parâmetro} & \textbf{Valor}  \\ \hline
+        Número de servidores & 10 \\ \hline
+        Taxa de Utilização (\(\rho\)) & 0,9074 \\ \hline
+        Tempo médio de espera na fila (\(W_q\)) (minutos) & 0,00678  \\ \hline
+        Tempo médio no sistema (\(W\)) (minutos) & 0,01585  \\ \hline
+        Número médio de clientes na fila (\(L_q\)) & 6,78005  \\ \hline
+        Número médio de clientes no sistema (\(L\)) & 15,85501  \\ \hline
+        Número médio de servidores ocupados & 9,07496 \\ \hline
+    \end{tabular}  
+    \caption{Tabela de parâmetros de espera e utilização do sistema para MV-1.}
+\end{table}
+\begin{table}[ht] 
+    
+    \label{tab: rho}
+    \centering
+    \begin{tabular}{| c | c | c | c | c | c | c |c |}
+        \hline    
+        \textbf{Cenários} & \textbf{$c$} & \textbf{$W_q$} & \textbf{$W$} & \textbf{$L_q$} & \textbf{$L$} & \textbf{$c_{ocup}$} & \textbf{$\rho$} \\ \hline
+        1 &  $10$ & $\approx 0,0075  $ & $\approx 0,0165  $ & $\approx 7,4712 $ & $\approx 16,5461 $ & $\approx 7,4712$& $90,75\%$\\ \hline
+        2 &  $10$  & $\approx 0,0074  $ & $\approx 0,0164   $ & $\approx 7,3729 $ & $\approx 16,4391  $ & $\approx 7,3729$& $ 90,66\%$\\ \hline
+        3 &  $6$  & $\approx 0,0055  $ & $\approx 0,0107$ & $\approx 5,4618 $ & $\approx 10,7132 $ & $\approx 5,4618 $& $ 87,52\% $\\ \hline
+        4 &  $6$  & $\approx  0,0038 $ & $\approx 0,0089 $ & $\approx 3,8383 $ & $\approx 8,8903 $ & $\approx 3,8383 $& $ 84,2\% $\\ \hline
+        5 &  $6$  & $\approx 0,0033 $ & $\approx 0,0082 $ & $\approx 3,2578 $ & $\approx8,2082 $ & $\approx 3,2578  $& $ 82,51\% $\\ \hline
+        6 &  $5$  & $\approx 0,0060 $ & $\approx 0,0104 $ & $\approx 5,9528 $ & $\approx 10,3503 $ & $\approx 5,9528 $& $ 87,95\% $\\ \hline
+        7 &  $5$  & $\approx  0,0050  $ & $\approx 0,0093 $ & $\approx 5,0265 $ & $\approx 9,3462  $ & $\approx  5,0265 $& $ 86,4\% $\\ \hline
+    \end{tabular} 
+    \caption{Tabela do número de servidores, parâmetros de espera na fila e utilização do sistema em todas as MVs.}
+\end{table}
+
+Em todos os cenários o valor de $\rho$ é maior que 1, o que significa que é necessário calcular um novo valor para $c$, para que o sistema se estabilize e seja possível obter os demais parâmetros da teoria de filas. A Tabela \ref{tab: rho} mostra os novos valores de quantidade de servidores necessários para cada cenário e respectivos parâmetros de espera na fila e utilização do sistema.
+
+
+
+
+% O gráfico da Figura \ref{fig:comparacao} apresenta a comparação dos tempos de processamento em relação a cada cenário. Primeiramente, o que podemos identificar é que os cenários 1 e 2 possuem uma discrepância considerável em relação ao desempenho dos demais cenários, sendo a maior diferença de desempenho em relação Cenário 7, que utiliza quase metade do tempo para processar cada imagem.
+
+% No entanto, quando avaliamos os cenários 3, 4, 5, 6 e 7, existe uma discrepância muito menor e, em alguns casos, como nos cenários 6 e 7, alguns valores de processamento são coincidentes, o que leva a presumir que o desempenho é quase o mesmo. A diferença entre estes cinco cenários se torna mais discrepante, principalmente naqueles com diferença maior na quantidade de memória RAM, como é o caso dos Cenários 3, 4 e 5, em comparação com o cenário 7. 
+
+% Avaliando a quantidade de núcleos empregados também não há diferenças significativas nos tempos de processamento, considerando a partir do cenário 3. No caso do cenário 5, que tem o dobro de núcleos do cenário 3, a diferença na média de processamento entre eles é menor que 20 milissegundos, não sendo tão expressivo. Diante disso, é possível inferir que a utilização de uma máquina com menos recursos permite atingir objetivos bastante similares. 
+
+% \begin{figure}[ht!]
+%     \centering
+%      \includegraphics[width=1.0\textwidth]{fig/comparacao.png}
+%     \caption{Gráfico com os tempo de processamento dos Cenários 1, 2, 3, 4, 5, 6 e 7.}
+%     \label{fig:comparacao}
+% \end{figure}
+
+% \subsection{Média de Processamento}
+
+% A tabela \ref{tab: media} apresenta as médias em milissegundos obtidas em cada cenário. A partir de sua análise é possível verificar que a média de processamento do cenário 1 é mais que o dobro do cenário 7, o que mostra uma diferença bastante significativa no desempenho deles. Comparando os três últimos cenários, a diferença de desempenho, no entanto, não ultrapassa 35 milissegundos, o que mostra, em certo de grau, que o desempenho está chegando a um equilíbrio.
+
+% \begin{table}[ht] 
+% \centering
+% \begin{tabular}{| c | c |}
+%         \hline    
+%         \textbf{Cenário} & \textbf{Média} \\ \hline
+%         1 & 544,497781 \\ \hline
+%         2 & 543,9723256 \\ \hline
+%         3 & 315,0848872  \\ \hline
+%         4 & 303,1240307  \\ \hline
+%         5 & 296,0655267  \\ \hline
+%         6 & 263,8502528  \\ \hline
+%         7 & 259,1849354 \\ \hline
+%     \end{tabular}
+%     \caption{Tabela de médias de processamento por cenário.}
+%     \label{tab: media}
+% \end{table}
+
+% \subsection{Taxa de Utilização}
+
+% A partir da obtenção da média, o próximo passo foi calcular a taxa de utilização do sistema. Para isso, os seguintes parâmetros foram definidos:
+% \begin{itemize}
+%     \item Taxa de chegada $\lambda$;
+%     \item Tempo médio de serviço $\frac{1}{\mu}$;
+%     \item Taxa de atendimento $\mu$;
+% \end{itemize}
+
+% Para calcular a taxa $\mu$ foi necessário fazer a conversão de unidade de tempo, visto que, o tempo médio de serviço foi obtido em milissegundos, enquanto a taxa de chegada, havia sido obtida em minuto. A tabela \ref{tab: taxa_atendimento} apresenta os valores obtidos para esses parâmetros para cada cenário de teste.
+
+% \begin{table}[ht] 
+% \centering
+% \begin{tabular}{| c | c |c |c |c |}
+%         \hline    
+%         \textbf{Cenário} & $\lambda$ & $\frac{1}{\mu}$ & $\mu$ & $\frac{\lambda}{\mu}$  \\ 
+%           & evento/minuto & milissegundos/evento & evento/minuto & \\ \hline 
+%         1 & 1100 & 544,497781  & 110,1932865 & 9,982459318 \\ \hline
+%         2 & 1100 & 543,9723256 & 110,2997288 & 9,972825969 \\ \hline
+%         3 & 1100 & 315,0848872 & 190,4248742 & 5,776556265 \\ \hline
+%         4 & 1100 & 303,1240307 & 197,9387773 & 5,557273896 \\ \hline
+%         5 & 1100 & 296,0655267 & 202,6578396 & 5,427867989 \\ \hline
+%         6 & 1100 & 263,8502528 & 227,4017151 & 4,837254634 \\ \hline
+%         7 & 1100 & 259,1849354 & 231,4949359 & 4,751723816\\ \hline
+%     \end{tabular}
+%     \caption{Tabela com as taxas de chegada e atendimento por cenário.}
+%     \label{tab: taxa_atendimento}
+% \end{table}
+
+% Em todos os cenários $\frac{\lambda}{\mu}> 1$, isto significa que esse sistema possui uma fila infinita que em nenhum momento se esvazia, além disso, a fila não pode ser representada pelo modelo M/M/1, ou seja, é necessário calcular o número de servidores necessários para que $\rho < 1$ e, consequentemente, o sistema alcance um estado de equilíbrio. A tabela a seguir apresenta o número de servidores mínimos necessários para cada cenário e a taxa de utilização do serviço.
+
+% \begin{table}[ht] 
+% \centering
+% \begin{tabular}{| c |c |c |}
+%         \hline    
+%         \textbf{Cenário} & n° de servidores & $\rho $  \\ \hline 
+%         1 & 10 & 0,9982459318 \\ \hline
+%         2 & 10 & 0,9972825969 \\ \hline
+%         3 & 6 & 0,9627593775  \\ \hline
+%         4 & 6 & 0,926212316   \\ \hline
+%         5 & 6 & 0,9046446648  \\ \hline
+%         6 & 5 & 0,9674509268  \\ \hline
+%         7 & 5 & 0,9503447632  \\ \hline
+%     \end{tabular}
+%     \caption{Tabela com o número de servidores e taxa de utilização do sistema por cenário.}
+%     \label{tab: servidores}
+% \end{table}
+
+
+
+\section{Execução e Análise em GPU}
+
+Assim como nos testes realizados com CPU, foi criado um cenário de teste utilizando GPU para obtenção da média de tempo de processamento de cada imagem  pelo YOLOv8 para o modelagem da teoria de filas. Portanto, nesta seção são apresentados os resultados desse teste, para o cálculo da média de processamento e o cálculo do modelo de fila mais adequado para o contexto do cenário.
+
+A Taxa de Utilização do Sistema $\rho$ é dada por:
+
+   $$
+   \rho = \frac{\lambda}{c \cdot \mu}
+   $$
+   
+Substituindo os valores:
+   
+   $$
+   \rho = \frac{1000}{1 \times 3301,86} = 0,303
+   $$
+   
+Isso significa que, em média, 30,3\% da capacidade do servidor está sendo utilizada.
+
+O Tempo Médio de Espera na Fila $W_q$ para sistemas M/M/1 é dado por:
+  
+   $$
+   W_q = \frac{0,303}{3301,86 \times (1 - 0,303)}
+   $$
+   
+   $$
+   W_q \approx 0,0004
+   $$
+   
+O que indica que um cliente espera cerca de $0,000132$ milissegundos antes de ser atendido.
+
+O Tempo Médio Gasto no Sistema $W$ é dados pelo tempo total que um cliente passa no sistema (espera + atendimento) e é dado por:
+   
+   $$
+   W = 0,000132 + \frac{1}{3301,86}
+   $$
+   
+   $$
+   W \approx 0,0007
+   $$
+   
+   Isso significa que, em média, um cliente passa cerca de $0,000435$ milissegundos no sistema.
+
+O Número Esperado de Clientes na Fila $L_q$ é dado por:
+   
+   $$
+   L_q = 1000 \times 0,000132 = 0,4344
+   $$
+   
+Isso significa que, em média, há $0,4344$ clientes esperando na fila.
+
+O Número Esperado de Clientes no Sistema $L$  é:
+  
+   $$
+   L = 1000 \times 0,000435 =  0,7373
+   $$
+   
+Ou seja, o sistema tem, em média, $0,4344$ clientes (fila + atendimento).
+
+Como há apenas um servidor, a ocupação é simplesmente:
+   
+   $$
+   c_{ocupados} = \rho \times c = 0,303 \times 1 = 0,303
+   $$
+   
+Isso significa que, em média, 30,3% do tempo o servidor está ocupado. Diferentemente das simulações em CPU apresentadas anteriormente, neste caso, o modelo M/M/1 atende a demanda do sistema. Na verdade, acontece uma subutilização da GPU, visto que em apenas 30% do tempo, o servidor permanece ocupado.
+
+\begin{table}[ht]
+\centering
+
+\begin{tabular}{| c | c | c | c |}
+\hline
+\textbf{Parâmetro} & \textbf{Fórmula} & \textbf{Valor Aproximado} & \textbf{Descrição} \\ \hline
+($W_q$) & $\frac{0,303}{3301,86 \times (1 - 0,303)}$ & $\approx 0,0004$ & Um cliente espera cerca \\ &  & & de \SI{0,000132}{\milli\second} antes de ser atendido. \\ \hline
+ ($W$) & $0,000132 + \frac{1}{3301,86}$ & $\approx 0,0007$ & Um cliente passa cerca de \\
+ &  & & \SI{0,000435}{\milli\second} no sistema. \\ \hline
+ ($L_q$) & $1000 \times 0,000132$ & $\approx 0,4344$ & Em média, há 0,4344 clientes \\
+ &  & & esperando na fila. \\ \hline
+ ($L$) & $1000 \times 0,000435$ & $\approx 0,7373$ & O sistema tem, em média, \\
+ &  & & 0,7373 clientes (fila + atendimento). \\ \hline
+ ($c_{ocupados}$) & $0,303 \times 1$ & $\approx 0,303$ & Ocupação do único servidor. \\ \hline
+\end{tabular}
+\caption{Parâmetros de desempenho utilizando GPU e um sistema M/M/1.}
+\label{tab:desempenho}
+\end{table}
+
+
+\section{Discussões}
+
+A Tabela \ref{tab: rho} mostra o resultado obtido do número de servidores em paralelo necessários para processar os eventos sem que haja espera infinita na fila. Como identificado anteriormente, os cenários 1 e 2 obtiveram os piores resultados de processamento, o que consequentemente resultou na maior quantidades de estações de trabalho em paralelo, necessárias para lidar com os eventos sem que haja espera infinita na fila. Assim como aconteceu na análise dos tempos de processamento, entre os demais cenários, não há grandes diferenças, ou seja, a diferença na quantidade de estações paralelas entre os cenários 3, 4, 5, 6 e 7 foi pequena, no entanto, o cenário 5 destaca-se por apresentar a menor taxa de ocupação do sistema.
+
+Apesar do cenário 7 apresentar a menor média de tempo de processamento, quando avaliado em relação ao cenário 6, as diferenças entre eles são muito pequenas. Ambos apresentaram número de servidores igual a 5 e uma taxa de utilização muito parecida, portanto, se considerarmos o custo, o cenário 6 apresenta maior vantagem, pois opera de maneira eficiente com uma menor quantidade de recursos, podendo ser considerado a melhor configuração de \textit{hardware}, com desempenho satisfatório entre os avaliados no experimento. 
+
+Com a utilização de GPU os resultados foram significativamente superiores, a começar pela taxa de utilização obtida que foi de $\rho=0,303 $, mostrando que o sistema não apenas é estável, mas altamente escalável. O tempo médio de espera na fila (Wq) foi de apenas 0,000132 minutos, e o tempo total no sistema (W) foi de cerca de 0,000435 minutos. A média de clientes na fila (Lq) ficou abaixo de 1, indicando baixa latência e altíssima capacidade de resposta.
+
+A análise da Tabela \ref{tabela_03} revela que as máquinas virtuais MV-1 a MV-3 operam com taxas de utilização superiores a 87\%, indicando saturação iminente, enquanto MV-4 e MV-5 apresentam melhor balanceamento de carga, com MV-5 sendo a mais eficiente entre as CPUs, com 82,51\% de utilização. Em contraste, a GPU exibe apenas 30,3\% de utilização, sugerindo subutilização e alto potencial de escalabilidade. Taxas de utilização ideais, entre 70\% e 90\%, minimizam o risco de sobrecarga, tornando a GPU uma solução robusta para demandas elevadas. Tempos de espera na fila reforçam essa disparidade: MV-1 e MV-2 excedem 0,007 minutos, indicando lentidão, enquanto MV-4 e MV-5 ficam abaixo de 0,004 minutos, e a GPU atinge 0,000132 minutos, praticamente em tempo real.
+
+
+
+O número médio de clientes na fila destaca o congestionamento em MV-1 e MV-2, com mais de sete clientes em espera, contra 3,26 em MV-5, a melhor entre as CPUs. A GPU, com menos de um cliente em espera, demonstra capacidade de resposta excepcional. Enquanto MV-1 e MV-2 exigem 10 servidores para estabilidade, MV-4 a MV-7 operam com 5 a 6, e a GPU requer apenas um, reduzindo custos e complexidade. Embora CPUs com mais recursos melhorem o desempenho, os ganhos diminuem com o aumento de núcleos e memória. A GPU, porém, oferece eficiência superior, com resposta quase instantânea e escalabilidade, justificando seu uso em aplicações críticas, como monitoramento em tempo real, conforme evidenciado pelos gráficos de desempenho e custo.

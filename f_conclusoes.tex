@@ -1,0 +1,94 @@
+%% ------------------------------------------------------------------------- %%
+\chapter{Conclusão e Atividades Futuras}
+\label{chp:conclusoes}
+
+% Este estudo demonstrou que a teoria de filas é uma ferramenta eficaz para otimizar recursos no processamento de imagens, destacando a superioridade das GPUs em relação a CPUs na redução de tempos de resposta e manutenção de desempenho sob alta demanda. Testes com máquinas virtuais de diferentes configurações revelaram que o aumento de núcleos e memória RAM reduz o tempo de processamento, mas com retornos decrescentes, sendo o Cenário 6 (4 núcleos, 4GB RAM) um ponto ótimo de custo-benefício. Sistemas baseados em CPU exigem escalabilidade horizontal para estabilidade, enquanto GPUs oferecem resultados superiores com apenas um servidor. A modelagem por teoria de filas, combinada com processamento paralelo, é recomendada para sistemas de monitoramento em tempo real, como rodovias, promovendo eficiência operacional e segurança viária.
+Os resultados deste estudo demonstram a importância do emprego da teoria de filas para otimização dos recursos necessários para o processamento de imagem. A utilização de máquinas virtuais, com diferentes configurações de hardware, permitiram uma análise detalhada dos atrasos no processamento de imagens, revelando que cenários com maior quantidade de recursos, como memória RAM e núcleos de processamento, apresentam tempos de processamento significativamente menores. No entanto, destaca-se o uso de GPU, que mostrou-se muito superior, sendo possível aumentar a demanda de imagem por minuto recebido pelo sistema, sem perda de desempenho.
+
+Os testes mostraram que, embora o aumento de núcleos e memória RAM contribua para a redução do tempo de processamento, essa relação não é linear e, a partir de certo ponto, as melhorias tornam-se menos expressivas. O Cenário 6, que utiliza 4 núcleos Intel e 4GB de memória RAM, destacou-se por apresentar uma taxa de utilização eficiente e um desempenho próximo ao do Cenário 7, que possui recursos adicionais, indicando que é possível alcançar um equilíbrio entre desempenho e custo de recursos.
+
+O estudo evidencia a eficácia da teoria de filas como ferramenta analítica para modelagem de sistemas de processamento de imagens, permitindo ajustes precisos para otimizar a utilização dos recursos computacionais. Através das simulações com diferentes configurações de CPU e GPU, foi possível observar que sistemas baseados apenas em CPU requerem escalabilidade horizontal (vários servidores) para atingir estabilidade. Sistemas que adotam GPU oferecem resultados significativamente melhores, tanto em tempo de resposta quanto na utilização do sistema, mesmo com apenas um servidor.
+
+Existe um ponto ótimo entre recursos computacionais e desempenho que deve ser considerado para garantir custo-benefício em ambientes de produção. A combinação de processamento paralelo com modelagem por teoria de filas se mostra uma solução promissora para sistemas de monitoramento em tempo real, permitindo tomadas de decisão mais ágeis e precisas. Portanto, recomenda-se a adoção de GPU e modelagem contínua com teoria de filas como estratégias centrais na construção de sistemas inteligentes de monitoramento de rodovias, contribuindo para a eficiência operacional e segurança viária.
+
+Para as atividades futuras é interessante realizar um estudo mais aprofundado de otimização do sistema de processamento de imagens em monitoramento de rodovias, a partir das seguintes etapas:
+\begin{enumerate}
+    \item \textbf{Investigação de Configurações Híbridas CPU-GPU}: Realizar estudos adicionais para explorar combinações otimizadas de processamento híbrido, integrando CPUs e GPUs, a fim de determinar configurações que maximizem o desempenho e minimizem os custos operacionais em sistemas de monitoramento em tempo real.
+    
+    \item \textbf{Escalabilidade em Ambientes de Produção}: Conduzir testes em ambientes reais de produção, com maior volume de dados e demandas variadas, para validar a escalabilidade dos sistemas baseados em GPU e confirmar os benefícios observados em simulações.
+    
+    \item \textbf{Aprimoramento da Modelagem com Teoria de Filas}: Desenvolver modelos mais avançados de teoria de filas, incorporando variáveis dinâmicas, como picos de demanda e falhas de hardware, para simular cenários mais complexos e melhorar a robustez dos sistemas.
+    
+    \item \textbf{Otimização de Custos}: Analisar o custo-benefício de diferentes configurações de hardware, incluindo o Cenário 6 (4 núcleos Intel e 4GB de RAM), em cenários de larga escala, para estabelecer diretrizes práticas para a implementação de sistemas com recursos otimizados.
+    
+    \item \textbf{Integração com Inteligência Artificial}: Incorporar algoritmos de aprendizado de máquina e inteligência artificial para otimizar o processamento de imagens, utilizando GPUs para acelerar o treinamento e inferência de modelos, com o objetivo de melhorar a detecção e análise em tempo real.
+    
+    \item \textbf{Avaliação de Novas Tecnologias de Hardware}: Explorar o impacto de novas gerações de GPUs e arquiteturas de hardware emergentes, como processadores dedicados para IA, no desempenho de sistemas de monitoramento de rodovias.
+    
+    \item \textbf{Desenvolvimento de Ferramentas de Monitoramento Automatizado}: Criar ferramentas baseadas em teoria de filas para monitoramento contínuo do desempenho do sistema, permitindo ajustes dinâmicos em tempo real para garantir estabilidade e eficiência operacional.
+    
+    \item \textbf{Aplicação em Outros Contextos}: Expandir a aplicação da metodologia proposta para outros domínios, como monitoramento de tráfego aéreo ou marítimo, avaliando a generalização da abordagem com GPUs e teoria de filas em diferentes cenários de processamento intensivo de dados.
+\end{enumerate}
+
+Essas atividades visam consolidar os benefícios identificados no estudo, promovendo avanços na eficiência, escalabilidade e aplicação prática de sistemas inteligentes de monitoramento, com foco em segurança viária e otimização de recursos computacionais.
+% Sintetize o que foi realizado. \lipsum[2]
+
+% E daí? Em que o mundo mudou depois que seu trabalho foi realizado?
+
+% %------------------------------------------------------
+% \section{Trabalhos Futuros} 
+
+% Finalmente, leia o trabalho de Uri Alon \citep{Alon2009} no qual apresenta-se
+% uma reflexão sobre a utilização da Lei de Pareto para tentar definir/escolher
+% problemas para as diferentes fases da vida acadêmica.  A direção dos novos
+% passos para a continuidade da vida acadêmica deveriam ser discutidos com seu
+% orientador.
+
+% Se estiver fazendo o relatório de qualificação de mestrado, você pode comentar as linhas acima, do capítulo de conclusões, e descomentar as linhas a seguir para usar a tabela do cronograma de atividades para a defesa da dissertação.
+
+% \chapter{Cronograma de Atividades}
+% \label{sec:cronograma}
+
+% O cronograma apresenta a dimensão ``quando''. As atividades mencionadas na Metodologia devem ser planejadas no tempo, incluindo data de início, data final, dependências entre atividades.
+% Um exemplo de cronograma é apresentado na Tabela~\ref{tab:cronograma}.
+
+% \begin{landscape}
+
+% \begin{table}
+% \raggedright
+% \newcommand{\X}{\textbullet}
+% \caption{Planejamento de Atividades para a Defesa da Dissertação}
+% \label{tab:cronograma}
+% \begin{tabular}{|p{13cm}|c|c|c|c|c|c|c|c|c|c|c|c|}
+% \hline
+% \textbf{Atividade} & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 & 10 & 11 & 12 \\
+% \hline
+% Projeto do experimento & & & & & & & & & & & &  \\
+% \hline
+% Execução & \X & \X & \X & & & & & & & & & \\
+% \hline
+% Coleta de dados & \X & \X & \X & & & & & & & & & \\
+% \hline
+% Desenvolvimento &  & \X & \X & \X & & & & & & & & \\
+% \hline
+% Codificação  &  &  &  &   & \X &  & \X & & & & & \\
+% \hline
+% Síntese &  &  &   &   &  &  & & & & & & \\
+% \hline
+%  \hspace{0.2cm} - Busca & &\X &\X &\X & \X& \X& \X& & & & & \\
+% \hline
+%  \hspace{0.2cm} - Extração dados  & & & & & & & &\X &\X &\X &\X & \\
+% \hline
+%  \hspace{0.2cm} - Análise & & & & & \X & \X& \X& \X& & & & \\
+% \hline
+% Escrita dissertação & \X & \X & & & \X&  \X & & & & & & \\
+% \hline
+% Publicação artigos &  &  & \X & & & & & \X & \X & & & \\
+% \hline
+% Apresentação   & & & & & & & & & & & & \X \\
+% \hline
+% \end{tabular}
+% \end{table}
+
+% \end{landscape}
+

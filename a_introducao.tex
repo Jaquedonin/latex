@@ -1,0 +1,189 @@
+\chapter{Introdução}
+\label{chp:introducao}
+
+% Discussão sobre a importância do monitoramento em tempo real para melhorar a eficiência e a segurança nas rodovias.
+% Desafios associados à análise de imagens em tempo real em um contexto de processamento paralelo.
+O monitoramento de rodovias tem papel fundamental na promoção da segurança, eficiência e manutenção adequada das redes viárias. Exemplos como a dentificação de tráfego perigoso, rápida detecção de acidentes, gestão de fluxo de veículos, identificação de problemas estruturais, otimização de rotas para transporte de cargas, cumprimento de leis de trânsito, informações em tempo real de vias, são argumentos sólidos que justificam a importância do monitoramento dessas vias \citep{monitoramento1}.
+
+Além disso, para os órgãos públicos que tem papel de fiscalização, o monitoramento é de suma importância, pois é através dele que os dados de trânsito são obtidos e, a partir disso, medidas cabíveis podem ser tomadas para o cumprimento das leis, ou até mesmo para a prevenção de ocorrências \citep{event}. A partir desses dados, é possível tomar decisões de maneira informada e, com isso, identificar fraudes em cargas, reduzir o congestionamento nas vias, identificar veículos irregulares, além de ajudar na promoção da melhoria da infraestrutura viária \citep{pdi}. Desta forma, o monitoramento desempenha um papel de suma importância para a melhoria do sistema de transporte e qualidade de vida das pessoas.
+
+No entanto, é importante salientar que o volume e velocidade que os dados de monitoramento são gerados, pode dificultar seu processamento e influenciar diretamente nas medidas que devem ser tomadas \citep{monitoramento2}. Idealmente, qualquer nova informação deve ser entregue ao responsável para que as medidas cabíveis sejam tomadas, no entanto, podem ocorrer diversos atrasos que dificultam sua entrega, como por exemplo, uma imagem de baixa qualidade impossibilita o processo de identificação da placa de um veículo, ou mesmo a quantidade de veículos que passam em uma determinada câmera de monitoramento, pode gerar um congestionamento na rede de transmissão dessas imagens para a central de dados \citep{monitoramento3}.
+
+Ou seja, apesar do papel importante que o monitoramento de rodovias tem na sociedade, existem dificuldades que devem ser consideradas para o desenvolvimento de uma infraestrutura eficiente para suportá-lo. Segundo \cite{monitoramento4}, para o desenvolvimento de um sistema de monitoramento, alguns desafios devem ser levados em consideração, são eles:
+\begin{itemize}
+    \item Transmissão de dados: a transferência de dados deve ser feita de maneira que haja garantia de entrega em tempo hábil para serem utilizados. Em áreas remotas, com pouca ou nenhuma infraestrutura de comunicação, pode ser inviável estabelecer uma rede de transmissão de dados.
+    \item Integração: a escolha das ferramentas a serem utilizadas, deve levar em consideração a possibilidade de comunicação entre diferentes tecnologias.
+    \item Escalabilidade: de acordo com o aumento de dispositivos de monitoramento ou de dados no sistema, são necessários mecanismos que provêm a escalabilidade, ou seja, capacidade de lidar com a quantidade crescente de trabalho.
+    \item Confiabilidade: a infraestrutura deve ser capaz de lidar com falhas quando ocorrerem, ou até prever sua ocorrência. Neste último, é necessário muito estudo e dados prévios sobre o comportamento do sistema que, em muitos casos, torna sua implementação inviável. No entanto, alguns mecanismos, como a redundância, podem ser adotados para minimizar perdas em casos de falha ou impedir a interrupção do serviço.
+    \item Privacidade: sistemas de monitoramento comumente lidam com dados sensíveis. A infraestrutura deve prover segurança e privacidade desses dados, para o caso de acesso não permitido, ou ataques maliciosos ao sistema. Além disso, o sistema deve estar em conformidade com as leis que regem a sua região de atuação.
+    \item Atualização: a atualização da infraestrutura está ligada diretamente a confiabilidade do sistema, pois garante que os componentes estejam funcionando, permite que vulnerabilidades sejam detectadas e corrigidas, além de possibilitar a incorporação de versões mais atualizadas dos componentes da infraestrutura.
+    \item Custo: a criação e manutenção de uma infraestrutura de monitoramento em tempo real pode ser caro, desta forma, o custo deve ser levado em consideração logo no início do levantamento de requisitos do projeto, para garantir o seu sucesso, e minimizar gastos desnecessários em virtude da falta de planejamento.
+\end{itemize}
+
+Considerar esses aspectos durante o desenvolvimento do projeto de infraestrutura de monitoramento é crucial para o sucesso e eficiência da solução proposta. No entanto, ainda há aspectos sobre os quais os responsáveis pelo projeto devem estar cientes, como os tipos de tecnologias que serão empregadas na infraestrutura e se há integração entre elas. Diante disso, a seção a seguir discute os desafios de soluções para o processamento de grandes volumes de dados, mais especificamente de imagens. 
+
+Analisando a área de processamento em tempo real existem diversos trabalhos na literatura que se propõem a desenvolver uma solução que preencha esta lacuna no âmbito do processamento de grande volume de dados, no entanto, a partir da análise desses trabalhos alguns aspectos ainda não explorados, desta forma, esta pesquisa se propõe a explorar estas lacunas encontradas no estado da arte. Diante disso, para iniciar as discussões alguns aspectos e desafios relacionados a área são apresentados nesta seção.
+% Desta forma, esta seção discute algumas soluções do estado da arte na área de processamento em tempo real de grande volume de dados de imagem.
+\subsection{Latência}
+
+Para iniciar esta seção é necessário a compreensão de dois conceitos chaves, que são: a latência e como um sistema opera em baixa latência. A latência pode ser definida como o intervalo de tempo necessário para transmitir um pacote desde sua fonte até o destino final, podendo haver pontos intermediários entre esses dois \citep{baixa_latencia_1}. Neste trabalho, o ponto inicial é identificado como o momento que o Kafka recebe o dado da fonte e o destino final é o momento após o processamento da imagem. 
+
+Sendo assim, um sistema que opera em baixa latência leva o menor tempo para que o dado faça este percurso \citep{baixa_latencia_2}. Obviamente, existem formas de minimizar os atrasos e otimizar este valor, no entanto, se nenhuma for implementada, o tempo obtido é dito como a menor latência. A partir da compreensão desses dois conceitos, portanto, a seção a seguir introduz os desafios de utilizar o processamento paralelo com o intuito de processar grandes volumes de imagens em baixa latência.
+
+\subsection{Processamento paralelo}
+
+O processamento paralelo é uma abordagem bastante explorada em diversas pesquisas, principalmente, quando trata-se do processamento de imagem, já que, esta é uma abordagem comumente utilizada para otimizar o trabalho e aumentar a eficiência. Apesar das vantagens em sua utilização é importante salientar os desafios associados, desta forma, alguns aspectos cruciais devem ser considerados durante o levantamento de requisitos. 
+
+Primeiramente, o processamento paralelo baseia-se em duas etapas principais, a divisão de subtarefas a serem executadas e a coordenação e sincronização da etapa de processamento e pós processamento das subtarefas \citep{parallel}. Sendo assim, é necessário bastante atenção e planejamento nessas duas etapas pois elas tem impacto direto na eficiência geral do sistema. 
+
+Apesar da eficiência que o uso de unidades de processamento gráfico - GPU, permitem no contexto de processamento de imagens, é necessário analisar como a infraestrutura de processamento provê os dados e como isso é gerido entre a fonte e as unidades de processamento. Desta forma, é necessário que a infraestrutura de processamento garanta que os dados sejam fornecidos de maneira eficiente e mecanismos de gerenciamento façam a gestão correta para as unidades de processamento.
+
+Apesar da grande capacidade que o processamento paralelo tem de analisar grandes volumes de dados, podem haver sobrecargas nos núcleos de processamento, acarretando, atrasos significativos\citep{simple}. Desta forma, é necessário que hajam mecanismos de balanceamento de carga que opere distribuindo de maneira equivalente o trabalho entre os diferentes núcleos de processamento, de maneira que evite sobrecargas e tempos de respostas muito desiguais.
+ 
+ Um outro aspecto relevante sobre altas cargas de trabalho são os mecanismos de escalabilidade da infraestrutura, ou seja, mecanismos em auxiliem na gestão de altas demandas de dados não planejados, de maneira que não hajam atrasos, perdas de dados e, principalmente, sem comprometer a eficiência geral do sistema. 
+
+Por fim, um aspecto crítico é a tolerância a falhas, assim como os problemas citados acima, é algo que além de estar ligado ao tratamento de grande volume de dados, também tem sua parcela de influência no aspecto físico do sistema, pois a garantia do funcionamento adequado do \textit{hardware} utilizado na arquitetura garante também o funcionamento geral do sistema. Desta forma é importante que hajam mecanismo que além de garantir o funcionamento correto do \textit{software}, também haja uma gestão de funcionamento correto do \textit{hardware} empregado no sistema.
+
+\section{Objetivos}
+\subsection{Objetivo Geral}
+
+Propor uma arquitetura capaz de lidar com grandes volumes de imagens provenientes de câmeras de segurança viária. A arquitetura deve ser capaz de lidar com o processamento dos dados em baixa latência, oferecendo garantia de minimização do tempo de espera para processamento, além de garantias de que os dados sejam processados em tempo hábil a serem utilizados no processo de tomada de decisão informada. Para isso, a teoria de filas será empregada para analisar os atrasos na fila de processamento, propondo formas de minimizar os atrasos no processamento das imagens. Além disso, o modelo de arquitetura utilizará na camada de processamento, o emprego de módulos de contêiner para facilitar a replicação e assim garantir um processamento paralelo mais eficaz.  
+
+\subsection{Objetivo Específico}
+Os objetivos específicos visam definir subproblemas que formam o objetivo geral e quando alcançados garantem o sucesso do trabalho, desta forma, os seguintes objetivos específicos são definidos:
+\begin{itemize}
+    \item Definir e implementar uma proposta de arquitetura capaz de lidar com o processamento de grande volumes de imagem em baixa latência;
+    % \item  Investigar e identificar lacunas nas propostas atuais de processamento de imagem em baixa latência;
+    \item Investigar e implementar um sistema de gerenciamento capaz de lidar com os dados que são recebidos pelas fontes e fornecê-las a camada de processamento;
+    \item Analisar e implementar um sistema capaz de receber e processar os dados;
+    \item Investigar e implementar um algoritmo capaz de fazer detecção de objetos em baixa latência para atuar na camada de processamento de dados;
+    \item Investigar e implementar um modelo matemático capaz de maximizar a eficiência do modelo de arquitetura proposta, através da identificação de atrasos na arquitetura;
+    % \item Identificar e implementar maneiras de corrigir os atrasos identificados na arquitetura;
+    \item Propor cenários de execução onde é possível analisar o desempenho dos módulos de processamento;
+    % \item Realizar testes com a arquitetura para validar o uso das tecnologias escolhidas para compor a solução proposta;
+    % \item Realizar testes com a arquitetura para validar e investigar a eficiência do modelo de processamento em baixa latência. 
+\end{itemize}
+
+
+\subsection{Organização do Trabalho}
+
+A partir desta seção o trabalho está organizado da seguinte forma, no capítulo \ref{chp:referencial} é apresentado o referencial teórico, onde são descritas as bases conceituais que sustentam a proposta de pesquisa deste trabalho, os conceitos dizem respeito a ferramenta Apache Kafka, teoria de filas, abordagem de processamento paralelo, aprendizado profundo e a arquitetura Yolo, integração das tecnologias para criação de uma arquitetura de processamento de imagem e, por fim, discussões sobre os trabalhos relacionados e as lacunas que este projeto explora a partir do estado da arte.
+
+No capítulo \ref{chp:metodologia} é apresentada a metodologia empregada para o desenvolvimento da proposta de arquitetura para processamento de imagem em baixa latência, que inclui a descrição das ferramentas, componentes e estratégias utilizadas para o seu desenvolvimento. Já no capítulo \ref{chp:discussao} é mostrado o processo de experimentação e as discussões a partir dos resultados obtidos até o momento na pesquisa. Por fim, no capítulo \ref{chp:conclusoes} são apresentados os próximos passos da pesquisa e o cronograma de execução dessas novas atividades.
+
+
+% Através da adoção de mecanismos que possam garantir a confiabilidade e disponibilidade do sistema, e no caso do processamento paralelo, algumas das medidas que podem ser adotadas é a prevenção 
+
+
+
+
+% problemas de falhas podem ser mitigados ou mesmo contornados sem grandes transtornos. Dentro do contexto de processamento paralelo é importante verificar a vida útil dos hardwares utilizados, para que não ocorram problemas de mal funcionamento, assim como aparatos para minimizar problemas de queda de energia e superaquecimento de componentes.
+
+
+
+
+
+
+
+
+% Identificação e análise dos desafios particulares enfrentados ao implementar sistemas de processamento paralelo em tempo real.
+% Estratégias para mitigar esses desafios de maneira eficaz.
+
+% \epigraph{\it ``In creating, the only hard thing is to begin: a grass blade's no easier to make than an oak.''}{-- James Russell Lowell}
+
+% A maior parte do texto utilizado neste exemplo (Capítulo Introdução) foram produzidos por Jesús P. Mena-Chalco e estão disponíveis no link http://www.vision.ime.usp.br/~jmena/stuff/tese-exemplo/.
+
+% Modos de citação:
+% \begin{itemize}
+%   \item indesejável: \citep{Abdalla2002} introduziram o algoritmo ótimo.
+%   \item certo : Abdalla e Deo introduziram o algoritmo ótimo \citep{Abdalla2002}.
+%   \item certo e preferido : \citet{Knuth1996} introduziram o algoritmo ótimo.
+%   \item certo e preferido: Um algoritmo ótimo já foi descrito \citep{Knuth1996}.
+% \end{itemize}
+
+% Escrever bem é uma arte que exige muita técnica e dedicação. Há vários bons livros
+% sobre como escrever uma boa dissertação ou tese. Um dos trabalhos pioneiros e mais
+% conhecidos nesse sentido é o livro de Umberto Eco \citep{Eco2009} intitulado 
+% \emph{Como se faz uma tese}; é uma leitura bem interessante mas, como foi escrito 
+% em 1977 e é voltado para teses de graduação na Itália, não se aplica tanto a nós.
+
+% Para a escrita de textos em Ciência da Computação, o livro de Justin Zobel, 
+% \emph{Writing for Computer Science} \citep{Zobel2004} é uma leitura obrigatória. 
+% O livro \emph{Metodologia de Pesquisa para Ciência da Computação} de 
+% Raul Sidnei Wazlawick \citep{Waz2009} também merece uma boa lida.
+% Já para a área de Matemática, dois livros recomendados são o de Nicholas Higham,
+% \emph{Handbook of Writing for Mathematical Sciences} \citep{Higham1998} e o do criador
+% do \TeX, Donald Knuth, juntamente com Tracy Larrabee e Paul Roberts, 
+% \emph{Mathematical Writing} \citep{Knuth1996}.
+
+% O uso desnecessário de termos em língua estrangeira deve ser evitado. No entanto,
+% quando isso for necessário, os termos devem aparecer \emph{em itálico}.
+
+% Uma prática recomendável na escrita de textos é descrever as legendas das
+% figuras e tabelas em forma auto-contida: as legendas devem ser razoavelmente
+% completas, de modo que o leitor possa entender a figura sem ler o texto onde a
+% figura ou tabela é citada.  
+
+% Apresentar os resultados de forma simples, clara e completa é uma tarefa que
+% requer inspiração. Nesse sentido, o livro de \cite{Tufte2001},
+% \emph{The Visual Display of Quantitative Information}, serve de ajuda na 
+% criação de figuras que permitam entender e interpretar dados/resultados de forma
+% eficiente.
+
+% Não existe uma definição sobre as seções que devem fazer parte de uma introdução. Segue algumas seções que podem aparecer na introdução.
+
+% \section{Considerações Preliminares}
+% \label{sec:consideracoes_preliminares}
+
+% Considerações preliminares\footnote{Nota de rodapé (não abuse).}\index{genoma!projetos}.
+% % index permite acrescentar um item no indice remissivo
+% Texto texto texto texto texto texto texto texto texto texto texto texto texto
+% texto texto texto texto texto texto texto texto texto texto texto texto texto
+% texto texto texto texto texto texto texto. Exemplo de Eq.\ref {eq1}.
+
+% \begin{equation}
+% \label{eq1}
+% \sum_{i=0}^{10} p^2
+% \end{equation} 
+
+% %% ------------------------------------------------------------------------- %%
+% \section{Objetivos}
+% \label{sec:objetivos}
+
+% Pode incluir objetivo geral e questões de pesquisa, ou objetivo geral e hipóteses, ou ainda objetivo geral e objetivos específicos.
+
+% %% ------------------------------------------------------------------------- %%
+% \section{Contribuições}
+% \label{sec:contribuicoes}
+
+% As principais contribuições deste trabalho são:
+
+% \begin{itemize}
+%   \item Item 1. Texto texto texto texto texto texto texto texto texto texto
+%   texto texto texto texto texto texto texto texto texto texto.
+
+%   \item Item 2. Texto texto texto texto texto texto texto texto texto texto
+%   texto texto texto texto texto texto texto texto texto texto.
+
+% \end{itemize}
+
+% %% ------------------------------------------------------------------------- %%
+% \section{Organização do Trabalho}
+% \label{sec:organizacao}
+
+% No Capítulo~\ref{chp:revisao}, apresentamos os trabalhos relacionados ... Finalmente, no
+% Capítulo~\ref{chp:conclusoes} discutimos algumas conclusões obtidas neste
+% trabalho. Analisamos as vantagens e desvantagens do método proposto ... 
+
+% As sequências testadas no trabalho estão disponíveis no Apêndice \ref{app:simulacao}.
+
+
+% são intrinsicamente ligado ao processamento de grande volume de dados, no entanto, é um aspecto de uma infraestrutura de processamento de imagem  a ser considerado é a tolerância a falhas, apesar desta não ser um problema diretamente associado ao processamento paralelo, é um problema intrinsecamente ligado ao processamento de grande volumes de dados. Desta forma, é interessante entender o comportamento do sistema em diferentes cenários, para que seja possível planejar estratégias para lidar com esses problemas.
+
+
+
+
+% , ou seja, que o tempo os dados levam para serem processados seja reduzido, levando em consideração desde o momento que foram gerados até chegarem ao destino final.
+
+
+
